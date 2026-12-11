@@ -13,7 +13,6 @@ import { BackdropPolarityLayer } from "./BackdropPolarityLayer";
 import { ContactDrawer } from "./ContactDrawer";
 import { CornerHud } from "./CornerHud";
 import { MagneticCursor } from "./MagneticCursor";
-import { NanoOrb } from "./NanoOrb";
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -195,8 +194,6 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
         openContact={openContact}
         scrollToTarget={scrollToTarget}
       />
-
-      <NanoOrb />
 
       <main className="relative z-[10]">{children}</main>
 
