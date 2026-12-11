@@ -89,7 +89,7 @@ export function Act6Footer() {
       id="act6-footer"
       ref={sectionRef}
       aria-label="Contact and portfolio footer"
-      className="relative flex min-h-[100dvh] flex-col justify-between bg-transparent pt-24 pb-6 sm:pt-28 sm:pb-8 lg:pt-24 lg:pb-8"
+      className="relative flex min-h-[100dvh] flex-col justify-between bg-transparent pt-24 pb-6 [contain:layout_style_paint] sm:pt-28 sm:pb-8 lg:pt-24 lg:pb-8"
     >
       {/* Top Monumental Call to Action + GitHub Contribution Graph */}
       <div className="ss-grid relative z-[20] items-start gap-y-8">
@@ -143,6 +143,15 @@ export function Act6Footer() {
               className="text-[15px] font-medium text-[#0A0A0A]/80 underline decoration-[#0A0A0A]/25 underline-offset-4 transition-colors hover:text-[#0A0A0A] hover:decoration-[#0A0A0A]"
             >
               github.com/Imad-81
+            </a>
+
+            <a
+              href={PORTFOLIO_INFO.links.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[15px] font-medium text-[#0A0A0A]/80 underline decoration-[#0A0A0A]/25 underline-offset-4 transition-colors hover:text-[#0A0A0A] hover:decoration-[#0A0A0A]"
+            >
+              linkedin.com/in/shaikimad
             </a>
           </div>
         </div>

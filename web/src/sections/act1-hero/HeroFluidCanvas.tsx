@@ -62,7 +62,7 @@ const HERO_FLUID_FRAG = /* glsl */ `
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < FBM_OCTAVES; i++) {
       v += a * noise(p);
       p = rot * p * 2.02;
       a *= 0.5;
@@ -123,11 +123,15 @@ interface HeroGpuState {
   readyFired: boolean;
 }
 
-function createHeroGpuState(w: number, h: number): HeroGpuState {
+function createHeroGpuState(w: number, h: number, lite: boolean): HeroGpuState {
   const quadScene = new THREE.Scene();
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -2, 2);
-  const quadGeo = new THREE.PlaneGeometry(2, 2, 24, 24);
+  const segs = lite ? 12 : 24;
+  const quadGeo = new THREE.PlaneGeometry(2, 2, segs, segs);
   const quadMat = new THREE.ShaderMaterial({
+    defines: {
+      FBM_OCTAVES: lite ? 2 : 4,
+    },
     vertexShader: HERO_FLUID_VERT,
     fragmentShader: HERO_FLUID_FRAG,
     uniforms: {
@@ -157,15 +161,23 @@ function createHeroGpuState(w: number, h: number): HeroGpuState {
 }
 
 function HeroStage({
+  active,
+  lite,
+  isMobile,
+  reducedMotion,
   scrollProgressRef,
   scrollVelocityRef,
   onReady,
 }: {
+  active: boolean;
+  lite: boolean;
+  isMobile: boolean;
+  reducedMotion: boolean;
   scrollProgressRef: React.RefObject<number>;
   scrollVelocityRef: React.RefObject<number>;
   onReady: () => void;
 }) {
-  const { size } = useThree();
+  const { size, invalidate } = useThree();
   const gpuRef = useRef<HeroGpuState | null>(null);
   const onReadyRef = useRef(onReady);
   const pointerRef = useRef({ x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 });
@@ -175,6 +187,7 @@ function HeroStage({
   }, [onReady]);
 
   useEffect(() => {
+    if (isMobile) return;
     const onMove = (e: PointerEvent) => {
       const w = window.innerWidth || 1;
       const h = window.innerHeight || 1;
@@ -183,11 +196,12 @@ function HeroStage({
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
-    const g = createHeroGpuState(size.width || 1440, size.height || 900);
+    const g = createHeroGpuState(size.width || 1440, size.height || 900, lite);
     gpuRef.current = g;
+    invalidate();
 
     return () => {
       gpuRef.current = null;
@@ -195,7 +209,29 @@ function HeroStage({
       g.quadMat.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [lite]);
+
+  // On lite/mobile tiers using demand frameloop, pace idle shader motion cleanly (~28fps) and wake immediately on scroll.
+  useEffect(() => {
+    if (!active || !lite) return;
+    invalidate();
+    if (reducedMotion) return;
+
+    let raf = 0;
+    let lastTick = 0;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      if (document.hidden) return;
+      const vel = Math.abs(scrollVelocityRef.current ?? 0);
+      const minInterval = vel > 0.05 ? 16 : 36;
+      if (now - lastTick >= minInterval) {
+        lastTick = now;
+        invalidate();
+      }
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [active, lite, reducedMotion, invalidate, scrollVelocityRef]);
 
   useFrame((state, delta) => {
     const g = gpuRef.current;
@@ -257,21 +293,23 @@ export default function HeroFluidCanvas({
     return null;
   }
 
+  const lite = perf.isMobile || perf.tier === "mid";
+
   return (
     <div
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 z-[2] ${active ? "" : "invisible"}`}
     >
       <Canvas
-        dpr={[1, Math.min(perf.dpr, 1.5)]}
+        dpr={lite ? 1 : [1, Math.min(perf.dpr, 1.5)]}
         gl={{
           antialias: false,
-          powerPreference: "high-performance",
+          powerPreference: perf.isMobile ? "default" : "high-performance",
           alpha: true,
           stencil: false,
           depth: false,
         }}
-        frameloop={active ? "always" : "never"}
+        frameloop={!active ? "never" : lite ? "demand" : "always"}
         onCreated={({ gl }) => {
           gl.autoClear = false;
           gl.setClearColor(0xffffff, 0);
@@ -280,6 +318,10 @@ export default function HeroFluidCanvas({
         }}
       >
         <HeroStage
+          active={active}
+          lite={lite}
+          isMobile={perf.isMobile}
+          reducedMotion={perf.reducedMotion}
           scrollProgressRef={scrollProgressRef}
           scrollVelocityRef={scrollVelocityRef}
           onReady={onReady}

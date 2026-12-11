@@ -26,7 +26,7 @@ export function Act0Preloader({ onComplete }: { onComplete: () => void }) {
     window.setTimeout(() => {
       setDone(true);
       onCompleteRef.current();
-    }, 820);
+    }, 560);
   };
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export function Act0Preloader({ onComplete }: { onComplete: () => void }) {
       return;
     }
 
-    const totalMs = seen ? 550 : 1550;
+    const totalMs = seen ? 350 : 850;
     const start = performance.now();
     let raf = 0;
 
@@ -57,7 +57,7 @@ export function Act0Preloader({ onComplete }: { onComplete: () => void }) {
         } catch {
           /* ignore */
         }
-        window.setTimeout(finishSequence, 140);
+        window.setTimeout(finishSequence, 80);
       }
     };
 

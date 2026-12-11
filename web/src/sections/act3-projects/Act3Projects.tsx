@@ -170,6 +170,8 @@ export function Act3Projects() {
                       <img
                         src={project.image}
                         alt={project.title}
+                        loading="lazy"
+                        decoding="async"
                         className={`h-full w-full object-cover transition-opacity duration-500 ${
                           jellyReady ? "opacity-0" : "opacity-100"
                         }`}

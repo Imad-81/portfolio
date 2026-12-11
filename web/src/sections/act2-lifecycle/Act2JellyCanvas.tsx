@@ -223,7 +223,7 @@ function JellyDirector({
   lenisScrollRef: React.RefObject<number>;
   onReady: () => void;
 }) {
-  const { size } = useThree();
+  const { size, invalidate } = useThree();
   const gpuRef = useRef<Act2GpuState | null>(null);
   const prevSyRef = useRef(0);
   const dirtyRef = useRef(true);
@@ -235,8 +235,15 @@ function JellyDirector({
   }, [onReady]);
 
   useEffect(() => {
-    if (active) dirtyRef.current = true;
-  }, [active]);
+    if (!active) return;
+    dirtyRef.current = true;
+    invalidate();
+    const onScroll = () => {
+      invalidate();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [active, invalidate]);
 
   useEffect(() => {
     const w = size.width || 1440;
@@ -263,12 +270,14 @@ function JellyDirector({
         };
       }
       dirtyRef.current = true;
+      invalidate();
     };
 
     let loadedCounter = 0;
     const g = createAct2GpuState(w, h, () => {
       loadedCounter++;
       dirtyRef.current = true;
+      invalidate();
       if (loadedCounter >= COMPANY_LIFECYCLE.stages.length && g.drawnFrames >= 2 && !g.readyFired) {
         g.readyFired = true;
         onReadyRef.current();
@@ -318,7 +327,8 @@ function JellyDirector({
     g.orthoCam.bottom = -h * 0.5;
     g.orthoCam.updateProjectionMatrix();
     dirtyRef.current = true;
-  }, [size.width, size.height]);
+    invalidate();
+  }, [size.width, size.height, invalidate]);
 
   useFrame((state, dtRaw) => {
     const g = gpuRef.current;
@@ -492,6 +502,30 @@ function JellyDirector({
         onReadyRef.current();
       }
     }
+
+    let keepAnimating =
+      !g.readyFired || !allLoaded || Math.abs(lenisVelocityRef.current ?? 0) > 0.02;
+    if (!keepAnimating) {
+      for (let i = 0; i < g.cards.length; i++) {
+        const c = g.cards[i];
+        if (!c.mesh.visible) continue;
+        if (
+          Math.abs(c.velX) > 0.05 ||
+          Math.abs(c.velPosY) > 0.05 ||
+          Math.abs(c.offsetY) > 0.05 ||
+          Math.abs(c.springY) > 0.0005 ||
+          Math.abs(c.velSpringY) > 0.005 ||
+          Math.abs(c.stretchY) > 0.0005 ||
+          Math.abs(c.velStretchY) > 0.005
+        ) {
+          keepAnimating = true;
+          break;
+        }
+      }
+    }
+    if (keepAnimating) {
+      state.invalidate();
+    }
   }, 1);
 
   return null;
@@ -518,6 +552,7 @@ export default function Act2JellyCanvas({
   const [active, setActive] = useState(false);
 
   useEffect(() => {
+    if (!perf.ready || perf.tier === "low" || perf.isMobile) return;
     const el = sectionRef.current;
     if (!el) return;
     const obs = new IntersectionObserver(([e]) => setActive(e.isIntersecting), {
@@ -525,9 +560,9 @@ export default function Act2JellyCanvas({
     });
     obs.observe(el);
     return () => obs.disconnect();
-  }, [sectionRef]);
+  }, [sectionRef, perf.ready, perf.tier, perf.isMobile]);
 
-  if (!perf.ready || perf.tier === "low") {
+  if (!perf.ready || perf.tier === "low" || perf.isMobile) {
     return null;
   }
 
@@ -538,7 +573,7 @@ export default function Act2JellyCanvas({
     >
       <Canvas
         dpr={[1, Math.min(perf.dpr, 1.5)]}
-        frameloop={active ? "always" : "never"}
+        frameloop={active ? "demand" : "never"}
         gl={{
           antialias: false,
           powerPreference: "high-performance",

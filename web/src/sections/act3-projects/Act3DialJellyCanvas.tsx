@@ -237,7 +237,7 @@ function DialJellyDirector({
   lenisScrollRef: React.RefObject<number>;
   onReady: () => void;
 }) {
-  const { size } = useThree();
+  const { size, invalidate } = useThree();
   const gpuRef = useRef<Act3GpuState | null>(null);
   const prevSyRef = useRef(0);
   const prevHoverRef = useRef<number | null>(null);
@@ -250,8 +250,24 @@ function DialJellyDirector({
   }, [onReady]);
 
   useEffect(() => {
-    if (active) dirtyRef.current = true;
-  }, [active]);
+    if (!active) return;
+    dirtyRef.current = true;
+    invalidate();
+    const wake = () => invalidate();
+    const onPointerCheck = () => {
+      if (hoveredIndexRef.current !== prevHoverRef.current) {
+        invalidate();
+      }
+    };
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("pointerover", onPointerCheck, { passive: true });
+    window.addEventListener("pointerout", onPointerCheck, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("pointerover", onPointerCheck);
+      window.removeEventListener("pointerout", onPointerCheck);
+    };
+  }, [active, invalidate, hoveredIndexRef]);
 
   useEffect(() => {
     const w = size.width || 1440;
@@ -278,12 +294,14 @@ function DialJellyDirector({
         };
       }
       dirtyRef.current = true;
+      invalidate();
     };
 
     let loadedCounter = 0;
     const g = createAct3GpuState(w, h, () => {
       loadedCounter++;
       dirtyRef.current = true;
+      invalidate();
       if (
         loadedCounter >= PROJECTS_SHOWCASE.items.length &&
         g.drawnFrames >= 2 &&
@@ -343,7 +361,8 @@ function DialJellyDirector({
     g.orthoCam.bottom = -h * 0.5;
     g.orthoCam.updateProjectionMatrix();
     dirtyRef.current = true;
-  }, [size.width, size.height]);
+    invalidate();
+  }, [size.width, size.height, invalidate]);
 
   useFrame((state, dtRaw) => {
     const g = gpuRef.current;
@@ -516,6 +535,29 @@ function DialJellyDirector({
         onReadyRef.current();
       }
     }
+
+    let keepAnimating =
+      !g.readyFired || !allLoaded || Math.abs(lenisVelocityRef.current ?? 0) > 0.02;
+    if (!keepAnimating) {
+      for (let i = 0; i < g.cards.length; i++) {
+        const c = g.cards[i];
+        if (!c.mesh.visible) continue;
+        const hoverTarget = hoveredIdx === i ? 1.018 : 1.0;
+        if (
+          Math.abs(c.velX) > 0.05 ||
+          Math.abs(c.velRot) > 0.0005 ||
+          Math.abs(c.springY) > 0.0005 ||
+          Math.abs(c.velY) > 0.005 ||
+          Math.abs(hoverTarget - c.hoverScale) > 0.0004
+        ) {
+          keepAnimating = true;
+          break;
+        }
+      }
+    }
+    if (keepAnimating) {
+      state.invalidate();
+    }
   }, 1);
 
   return null;
@@ -540,6 +582,7 @@ export default function Act3DialJellyCanvas({
   const [active, setActive] = useState(false);
 
   useEffect(() => {
+    if (!perf.ready || perf.tier === "low" || perf.isMobile) return;
     const el = sectionRef.current;
     if (!el) return;
     const obs = new IntersectionObserver(([e]) => setActive(e.isIntersecting), {
@@ -547,9 +590,9 @@ export default function Act3DialJellyCanvas({
     });
     obs.observe(el);
     return () => obs.disconnect();
-  }, [sectionRef]);
+  }, [sectionRef, perf.ready, perf.tier, perf.isMobile]);
 
-  if (!perf.ready || perf.tier === "low") {
+  if (!perf.ready || perf.tier === "low" || perf.isMobile) {
     return null;
   }
 
@@ -560,7 +603,7 @@ export default function Act3DialJellyCanvas({
     >
       <Canvas
         dpr={[1, Math.min(perf.dpr, 1.5)]}
-        frameloop={active ? "always" : "never"}
+        frameloop={active ? "demand" : "never"}
         gl={{
           antialias: false,
           powerPreference: "high-performance",

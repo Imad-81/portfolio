@@ -207,7 +207,8 @@ export function Act2Lifecycle() {
                   <img
                     src={stage.image}
                     alt={stage.caption}
-                    loading="eager"
+                    loading="lazy"
+                    decoding="async"
                     className={`h-full w-full object-cover transition-opacity duration-500 ${
                       jellyReady ? "pointer-events-none opacity-0" : "opacity-100"
                     }`}

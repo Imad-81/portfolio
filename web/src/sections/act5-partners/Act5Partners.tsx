@@ -62,6 +62,14 @@ export function Act5Partners() {
     }
 
     const tracks = Array.from(sec.querySelectorAll<HTMLElement>("[data-logo-track]"));
+    const halfWidths = tracks.map((t) => t.scrollWidth * 0.5);
+    const measureWidths = () => {
+      for (let i = 0; i < tracks.length; i++) {
+        halfWidths[i] = tracks[i].scrollWidth * 0.5;
+      }
+    };
+    const ro = new ResizeObserver(measureWidths);
+    ro.observe(sec);
     const offsets = [0, 0, 0];
     const hoverFactors = [1, 1, 1];
     let smoothScrollVel = 0;
@@ -83,7 +91,7 @@ export function Act5Partners() {
 
       for (let i = 0; i < tracks.length; i++) {
         const track = tracks[i];
-        const halfWidth = track.scrollWidth * 0.5;
+        const halfWidth = halfWidths[i];
         if (halfWidth <= 0) continue;
 
         const targetHover = hoveredStripRef.current === i ? 0.22 : 1.0;
@@ -116,6 +124,7 @@ export function Act5Partners() {
     obs.observe(sec);
 
     return () => {
+      ro.disconnect();
       obs.disconnect();
       if (raf) cancelAnimationFrame(raf);
       ctx.revert();
@@ -180,7 +189,7 @@ export function Act5Partners() {
 
       {/* 3 Horizontal Kinetic Logo Strips with Soft Edge Vignette */}
       <div
-        className="relative z-[20] space-y-4 overflow-hidden py-4 sm:space-y-5"
+        className="relative z-[20] space-y-4 overflow-hidden py-4 [contain:layout_style_paint] sm:space-y-5"
         style={{
           maskImage:
             "linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%)",
@@ -214,7 +223,7 @@ export function Act5Partners() {
                   {strip.map((item) => (
                     <div
                       key={`${dup}-${item.name}`}
-                      className="group flex h-[84px] w-[200px] shrink-0 flex-col justify-center rounded-[12px] border border-[#FFFFFF]/[0.12] bg-[#0B0B0B]/90 px-6 backdrop-blur-sm transition-[border-color,background-color] duration-300 hover:border-[#FFFFFF]/45 hover:bg-[#161616] sm:h-[96px] sm:w-[232px]"
+                      className="group flex h-[84px] w-[200px] shrink-0 flex-col justify-center rounded-[12px] border border-[#FFFFFF]/[0.12] bg-[#0B0B0B]/95 px-6 transition-[border-color,background-color] duration-300 hover:border-[#FFFFFF]/45 hover:bg-[#161616] sm:h-[96px] sm:w-[232px]"
                     >
                       <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                         {item.category}

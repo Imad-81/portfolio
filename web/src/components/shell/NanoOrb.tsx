@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useShell } from "@/src/components/shell/ClientShell";
+import { usePerfTier } from "@/src/lib/perf-tier";
 
-const PARTICLE_COUNT = 2000;
 const ALPHA_TIERS = 3;
 const COLOR_STOPS = 6;
 const BATCH_COUNT = COLOR_STOPS * ALPHA_TIERS;
@@ -24,32 +24,77 @@ function clamp(v: number, min: number, max: number) {
 export function NanoOrb() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { lenisVelocityRef, lenisScrollRef, preloaderComplete } = useShell();
+  const perf = usePerfTier();
 
   useEffect(() => {
+    if (!perf.ready || perf.tier === "low") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const isLite = perf.isMobile || perf.tier === "mid";
+    const particleCount = isLite ? 500 : 1100;
+    const maxDpr = perf.dpr;
+    const prefersReduced = perf.reducedMotion;
 
     let W = window.innerWidth || 1440;
     let H = window.innerHeight || 900;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    let dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+
+    // Cached document-relative section coordinates so tick() never forces synchronous layout reads.
+    const bounds = {
+      act1Bottom: 0,
+      act2Top: -1,
+      act2Bottom: -1,
+      act3Top: -1,
+      act3Bottom: -1,
+      act6Top: -1,
+    };
+
+    const measureBounds = () => {
+      const syNow = lenisScrollRef.current ?? window.scrollY ?? 0;
+      const act1 = document.getElementById("act1-hero");
+      const act2 = document.getElementById("act2-lifecycle");
+      const act3 = document.getElementById("act3-projects");
+      const act6 = document.getElementById("act6-footer");
+      if (act1) {
+        bounds.act1Bottom = act1.getBoundingClientRect().bottom + syNow;
+      }
+      if (act2) {
+        const r2 = act2.getBoundingClientRect();
+        bounds.act2Top = r2.top + syNow;
+        bounds.act2Bottom = r2.bottom + syNow;
+      }
+      if (act3) {
+        const r3 = act3.getBoundingClientRect();
+        bounds.act3Top = r3.top + syNow;
+        bounds.act3Bottom = r3.bottom + syNow;
+      }
+      if (act6) {
+        bounds.act6Top = act6.getBoundingClientRect().top + syNow;
+      }
+    };
 
     const resize = () => {
       W = window.innerWidth || 1440;
       H = window.innerHeight || 900;
-      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       canvas.style.width = `${W}px`;
       canvas.style.height = `${H}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      measureBounds();
     };
     resize();
+
+    const ro = new ResizeObserver(measureBounds);
+    ro.observe(document.body);
+    for (const id of ["act1-hero", "act2-lifecycle", "act3-projects", "act6-footer"]) {
+      const el = document.getElementById(id);
+      if (el) ro.observe(el);
+    }
 
     // Deterministic seeded PRNG so grain distribution stays consistent across renders.
     let seed = 0x5a9e3b21;
@@ -59,24 +104,24 @@ export function NanoOrb() {
     };
 
     // Normalized unit-disk coordinates + radial physics parameters per grain.
-    const homeUx = new Float32Array(PARTICLE_COUNT);
-    const homeUy = new Float32Array(PARTICLE_COUNT);
-    const rNormArr = new Float32Array(PARTICLE_COUNT);
-    const angleArr = new Float32Array(PARTICLE_COUNT);
-    const phaseArr = new Float32Array(PARTICLE_COUNT);
-    const sizeArr = new Float32Array(PARTICLE_COUNT);
-    const springK = new Float32Array(PARTICLE_COUNT);
-    const springD = new Float32Array(PARTICLE_COUNT);
-    const dragArr = new Float32Array(PARTICLE_COUNT);
-    const curlSign = new Float32Array(PARTICLE_COUNT);
-    const colorIdx = new Uint8Array(PARTICLE_COUNT);
-    const alphaTier = new Uint8Array(PARTICLE_COUNT);
+    const homeUx = new Float32Array(particleCount);
+    const homeUy = new Float32Array(particleCount);
+    const rNormArr = new Float32Array(particleCount);
+    const angleArr = new Float32Array(particleCount);
+    const phaseArr = new Float32Array(particleCount);
+    const sizeArr = new Float32Array(particleCount);
+    const springK = new Float32Array(particleCount);
+    const springD = new Float32Array(particleCount);
+    const dragArr = new Float32Array(particleCount);
+    const curlSign = new Float32Array(particleCount);
+    const colorIdx = new Uint8Array(particleCount);
+    const alphaTier = new Uint8Array(particleCount);
 
     // Live per-particle physics state (screen-space px & px/s).
-    const px = new Float32Array(PARTICLE_COUNT);
-    const py = new Float32Array(PARTICLE_COUNT);
-    const vx = new Float32Array(PARTICLE_COUNT);
-    const vy = new Float32Array(PARTICLE_COUNT);
+    const px = new Float32Array(particleCount);
+    const py = new Float32Array(particleCount);
+    const vx = new Float32Array(particleCount);
+    const vy = new Float32Array(particleCount);
 
     // Zero-GC draw batch storage.
     const dotBatches: number[][] = Array.from({ length: BATCH_COUNT }, () => []);
@@ -85,9 +130,9 @@ export function NanoOrb() {
 
     const GOLDEN_ANGLE = 2.399963229728653;
 
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
+    for (let i = 0; i < particleCount; i++) {
       // Slightly denser near center for a cohesive semi-solid core.
-      const u = (i + 0.35 + rng() * 0.45) / PARTICLE_COUNT;
+      const u = (i + 0.35 + rng() * 0.45) / particleCount;
       const rNorm = Math.pow(u, 0.52) * 1.05;
       const theta = i * GOLDEN_ANGLE + (rng() - 0.5) * 0.14;
 
@@ -143,6 +188,9 @@ export function NanoOrb() {
     let swirlTime = 0;
     let frameId = 0;
     let lastTime = performance.now();
+    let isPageVisible = !document.hidden;
+    let wasCleared = false;
+    let lastColorVis = -1;
 
     const onPointerMove = (e: PointerEvent) => {
       pointerX = e.clientX;
@@ -154,10 +202,14 @@ export function NanoOrb() {
     };
 
     window.addEventListener("resize", resize, { passive: true });
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    if (!perf.isMobile) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    }
 
     const tick = (now: number) => {
+      frameId = 0;
+      if (!isPageVisible) return;
       frameId = window.requestAnimationFrame(tick);
 
       const rawDt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
@@ -174,30 +226,34 @@ export function NanoOrb() {
 
       swirlTime += prefersReduced ? 0 : rawDt * (0.75 + Math.min(1.8, Math.abs(smoothScrollVel) * 0.045));
 
-      // Section awareness: tighten horizontal weave inside Act 2 experience cards & Act 3 gallery.
-      let narrowFactor = 0;
-      const centerView = H * 0.5;
-      const act2 = document.getElementById("act2-lifecycle");
-      const act3 = document.getElementById("act3-projects");
-      if (act2) {
-        const r2 = act2.getBoundingClientRect();
-        if (r2.top < centerView && r2.bottom > centerView) {
-          narrowFactor = 1;
-        }
-      }
-      if (act3) {
-        const r3 = act3.getBoundingClientRect();
-        if (r3.top < centerView && r3.bottom > centerView) {
-          narrowFactor = 1;
-        }
-      }
-
       const targetVis = preloaderComplete ? 1 : 0;
       currentVisibility += (targetVis - currentVisibility) * clamp(rawDt * 9, 0.05, 1);
 
-      if (currentVisibility < 0.015) {
-        ctx.clearRect(0, 0, W, H);
+      // Skip simulation & draw when hidden behind preloader or completely covered by opaque white sections.
+      const occludedByHero = bounds.act1Bottom > 0 && bounds.act1Bottom - sy > H * 1.05;
+      const occludedByProjects =
+        bounds.act3Bottom > bounds.act3Top &&
+        bounds.act3Top - sy < -H * 0.25 &&
+        bounds.act3Bottom - sy > H * 1.25;
+      const occludedByFooter = bounds.act6Top > 0 && bounds.act6Top - sy < -H * 0.25;
+
+      if (currentVisibility < 0.015 || occludedByHero || occludedByProjects || occludedByFooter) {
+        if (!wasCleared) {
+          ctx.clearRect(0, 0, W, H);
+          wasCleared = true;
+        }
+        physicsInitialized = false;
         return;
+      }
+      wasCleared = false;
+
+      // Section awareness using cached coordinates: tighten horizontal weave inside Act 2 & Act 3.
+      let narrowFactor = 0;
+      const centerDocY = sy + H * 0.5;
+      if (bounds.act2Top >= 0 && centerDocY > bounds.act2Top && centerDocY < bounds.act2Bottom) {
+        narrowFactor = 1;
+      } else if (bounds.act3Top >= 0 && centerDocY > bounds.act3Top && centerDocY < bounds.act3Bottom) {
+        narrowFactor = 1;
       }
 
       // Slightly larger compact semi-solid sphere radius (~56px at 1440x900).
@@ -221,7 +277,7 @@ export function NanoOrb() {
         const rot = swirlTime * 0.45;
         const cosR = Math.cos(rot);
         const sinR = Math.sin(rot);
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
+        for (let i = 0; i < particleCount; i++) {
           const hx = homeUx[i] * cosR - homeUy[i] * sinR;
           const hy = homeUx[i] * sinR + homeUy[i] * cosR;
           px[i] = orbX + hx * R;
@@ -232,9 +288,9 @@ export function NanoOrb() {
         physicsInitialized = true;
       }
 
-      // Two sub-steps keep stiff core springs (k up to 240) rock-solid.
-      const substeps = 2;
-      const subDt = rawDt / substeps;
+      // Single substep when 60fps+ or lite tier; 2 substeps on desktop only for >50fps frame dips.
+      const substeps = !isLite && rawDt > 0.02 ? 2 : 1;
+      const subDt = Math.min(0.024, rawDt / substeps);
       const centerStiffness = 65;
       const centerDamping = 16;
 
@@ -268,7 +324,7 @@ export function NanoOrb() {
           }
         }
 
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
+        for (let i = 0; i < particleCount; i++) {
           const ux = homeUx[i];
           const uy = homeUy[i];
 
@@ -339,12 +395,15 @@ export function NanoOrb() {
         }
       }
 
-      // Compute dark-polarity palette colors once per frame (white backdrop wave occludes naturally at z-[2]).
-      const baseAlphas = [0.42 * currentVisibility, 0.72 * currentVisibility, 0.96 * currentVisibility];
-      for (let c = 0; c < COLOR_STOPS; c++) {
-        const [r, g, b] = DARK_PALETTE[c];
-        for (let a = 0; a < ALPHA_TIERS; a++) {
-          colorStrings[c * ALPHA_TIERS + a] = `rgba(${r},${g},${b},${baseAlphas[a].toFixed(3)})`;
+      // Rebuild color strings only when visibility alpha shifts noticeably.
+      if (Math.abs(currentVisibility - lastColorVis) > 0.004) {
+        lastColorVis = currentVisibility;
+        const baseAlphas = [0.42 * currentVisibility, 0.72 * currentVisibility, 0.96 * currentVisibility];
+        for (let c = 0; c < COLOR_STOPS; c++) {
+          const [r, g, b] = DARK_PALETTE[c];
+          for (let a = 0; a < ALPHA_TIERS; a++) {
+            colorStrings[c * ALPHA_TIERS + a] = `rgba(${r},${g},${b},${baseAlphas[a].toFixed(3)})`;
+          }
         }
       }
 
@@ -393,28 +452,68 @@ export function NanoOrb() {
         const dList = dotBatches[b];
         if (dList.length === 0) continue;
         ctx.fillStyle = colorStrings[b];
-        ctx.beginPath();
-        for (let k = 0; k < dList.length; k++) {
-          const i = dList[k];
-          const x = px[i];
-          const y = py[i];
-          const rad = sizeArr[i];
-          ctx.moveTo(x + rad, y);
-          ctx.arc(x, y, rad, 0, Math.PI * 2);
+        if (isLite) {
+          for (let k = 0; k < dList.length; k++) {
+            const i = dList[k];
+            const rad = sizeArr[i];
+            const diam = rad * 2;
+            ctx.fillRect(px[i] - rad, py[i] - rad, diam, diam);
+          }
+        } else {
+          ctx.beginPath();
+          for (let k = 0; k < dList.length; k++) {
+            const i = dList[k];
+            const x = px[i];
+            const y = py[i];
+            const rad = sizeArr[i];
+            ctx.moveTo(x + rad, y);
+            ctx.arc(x, y, rad, 0, Math.PI * 2);
+          }
+          ctx.fill();
         }
-        ctx.fill();
       }
     };
 
-    frameId = window.requestAnimationFrame(tick);
+    const onVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible && !frameId) {
+        lastTime = performance.now();
+        frameId = window.requestAnimationFrame(tick);
+      } else if (!isPageVisible && frameId) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    if (isPageVisible) {
+      frameId = window.requestAnimationFrame(tick);
+    }
 
     return () => {
-      window.cancelAnimationFrame(frameId);
+      if (frameId) window.cancelAnimationFrame(frameId);
+      ro.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerleave", onPointerLeave);
+      if (!perf.isMobile) {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerleave", onPointerLeave);
+      }
     };
-  }, [lenisScrollRef, lenisVelocityRef, preloaderComplete]);
+  }, [
+    lenisScrollRef,
+    lenisVelocityRef,
+    preloaderComplete,
+    perf.ready,
+    perf.tier,
+    perf.isMobile,
+    perf.dpr,
+    perf.reducedMotion,
+  ]);
+
+  if (!perf.ready || perf.tier === "low") {
+    return null;
+  }
 
   return (
     <canvas
