@@ -115,8 +115,8 @@ export function Act1Hero() {
           ease: "none",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "58% bottom",
-            end: "90% bottom",
+            start: "70% bottom",
+            end: "95% bottom",
             scrub: true,
           },
         }
@@ -145,7 +145,7 @@ export function Act1Hero() {
       aria-label="Hero — Shaik Imaduddin Portfolio"
       className="relative h-[185svh] w-full bg-transparent"
     >
-      <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pb-6 pt-20 sm:pb-8 sm:pt-24">
+      <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pb-4 pt-20 sm:pb-6 sm:pt-24">
         {/* Static white/paper subtle gradient fallback until WebGL renders 2 live frames */}
         <div
           aria-hidden="true"
@@ -240,15 +240,16 @@ export function Act1Hero() {
               className="mt-6 flex flex-wrap items-center justify-center gap-7 opacity-0 sm:gap-10"
             >
               {[
-                { label: "LinkedIn", href: PORTFOLIO_INFO.links.linkedin },
-                { label: "GitHub", href: PORTFOLIO_INFO.links.github },
-                { label: "Resume", href: PORTFOLIO_INFO.links.resume },
+                { label: "LinkedIn", href: PORTFOLIO_INFO.links.linkedin, download: false },
+                { label: "GitHub", href: PORTFOLIO_INFO.links.github, download: false },
+                { label: "Resume", href: PORTFOLIO_INFO.links.resume, download: true },
               ].map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  download={item.download ? "Shaik_Imaduddin_Resume.pdf" : undefined}
+                  target={item.download ? undefined : "_blank"}
+                  rel={item.download ? undefined : "noopener noreferrer"}
                   className="group inline-flex items-center gap-1.5 py-1 text-[13px] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] transition-colors hover:text-[#525252]"
                 >
                   <span className="relative">
@@ -264,16 +265,16 @@ export function Act1Hero() {
 
         {/* Bottom Registration Row & Scroll-Scrubbed Act 1 Exit Transition Cue */}
         <div className="ss-grid relative z-10 w-full">
-          <div className="col-span-full flex flex-col gap-3">
+          <div className="col-span-full flex flex-col gap-2">
             <div
               data-hero-exit-cue
               className="tnum flex items-center justify-between gap-4 text-[13px] font-medium opacity-0"
             >
               <span className="text-[#FFFFFF]">01 · Handing off</span>
-              <span className="tracking-[0.04em] uppercase text-[#A3A3A3]">
+              <span className="tracking-[0.04em] uppercase text-[#D4D4D4]">
                 Next · Experience &amp; Leadership
               </span>
-              <span className="hidden text-[#737373] sm:inline">Hyderabad, India</span>
+              <span className="hidden text-[#A3A3A3] sm:inline">Hyderabad, India</span>
             </div>
 
             <div data-hero-stagger className="opacity-0">

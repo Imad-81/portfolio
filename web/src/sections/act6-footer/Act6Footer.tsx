@@ -220,8 +220,7 @@ export function Act6Footer() {
             </a>
             <a
               href={PORTFOLIO_INFO.links.resume}
-              target="_blank"
-              rel="noopener noreferrer"
+              download="Shaik_Imaduddin_Resume.pdf"
               className="inline-flex w-fit items-center gap-1.5 transition-colors hover:text-[#525252]"
             >
               <span>Resume</span>

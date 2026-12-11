@@ -19,7 +19,7 @@ const HERO_FLUID_VERT = /* glsl */ `
     float velCurve = clamp(uScrollVelocity * 0.0012, -0.036, 0.036);
 
     pos.xy *= (1.0 - uInset);
-    pos.y -= uInset * 0.06;
+    pos.y += uInset * 0.14;
     pos.y += sin(uv.x * 3.14159265) * velCurve * 0.4;
     pos.z += edgeMask * abs(velCurve) * 0.5;
 
@@ -214,7 +214,7 @@ function HeroStage({
     const scrollProg = scrollProgressRef.current ?? 0;
     const scrollVel = scrollVelocityRef.current ?? 0;
 
-    const inset = THREE.MathUtils.smoothstep(scrollProg, 0.06, 0.92) * 0.13;
+    const inset = THREE.MathUtils.smoothstep(scrollProg, 0.06, 0.92) * 0.15;
     const radiusPx = THREE.MathUtils.smoothstep(scrollProg, 0.04, 0.6) * 26.0;
 
     const qu = g.quadMat.uniforms;

@@ -48,8 +48,8 @@ export const PORTFOLIO_INFO = {
   },
   links: {
     github: "https://github.com/Imad-81",
-    linkedin: "https://linkedin.com",
-    resume: "#resume",
+    linkedin: "https://www.linkedin.com/in/shaikimad/",
+    resume: "/Shaik_Imaduddin_Resume.pdf",
   },
   copyright: "© 2026 Shaik Imaduddin. All rights reserved.",
 } as const;
