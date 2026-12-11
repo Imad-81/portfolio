@@ -11,7 +11,6 @@ import {
 const NAV_LINKS = [
   { label: "Experience", href: "#act2-lifecycle" },
   { label: "Projects", href: "#act3-projects" },
-  { label: "Systems", href: "#act4-depth" },
   { label: "Stack", href: "#act5-partners" },
   { label: "Contact", href: "#act6-footer" },
 ] as const;
@@ -55,17 +54,25 @@ export function CornerHud({
           className="inline-flex items-center gap-2.5 py-1 transition-opacity hover:opacity-85"
         >
           <svg viewBox={markViewBox} className="h-7 w-auto" aria-hidden="true">
-            <path d={crescent1} fill="#2DA308" />
-            <path d={crescent2} fill="#2DA308" />
+            <path
+              d={crescent1}
+              fill={isPaper ? "#0A0A0A" : "#FFFFFF"}
+              className="transition-colors duration-300"
+            />
+            <path
+              d={crescent2}
+              fill={isPaper ? "#0A0A0A" : "#FFFFFF"}
+              className="transition-colors duration-300"
+            />
             <path
               d={sCore}
-              fill={isPaper ? "#0A0B0B" : "#F5F5F7"}
+              fill={isPaper ? "#737373" : "#A3A3A3"}
               className="transition-colors duration-300"
             />
           </svg>
           <span
             className={`text-[15px] font-semibold tracking-[-0.02em] transition-colors duration-300 ${
-              isPaper ? "text-[#0A0B0B]" : "text-[#F5F5F7]"
+              isPaper ? "text-[#0A0A0A]" : "text-[#FFFFFF]"
             }`}
           >
             IMAD
@@ -87,8 +94,8 @@ export function CornerHud({
               }}
               className={`text-[14px] font-medium tracking-[-0.01em] transition-colors duration-200 ${
                 isPaper
-                  ? "text-[#0A0B0B]/75 hover:text-[#0A0B0B]"
-                  : "text-[#F5F5F7]/80 hover:text-[#F5F5F7]"
+                  ? "text-[#0A0A0A]/75 hover:text-[#0A0A0A]"
+                  : "text-[#FFFFFF]/80 hover:text-[#FFFFFF]"
               }`}
             >
               {item.label}
@@ -103,7 +110,7 @@ export function CornerHud({
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           className={`py-1 text-[14px] font-medium transition-colors duration-200 md:hidden ${
-            isPaper ? "text-[#0A0B0B]" : "text-[#F5F5F7]"
+            isPaper ? "text-[#0A0A0A]" : "text-[#FFFFFF]"
           }`}
         >
           {mobileOpen ? "Close" : "Menu"}

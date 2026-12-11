@@ -9,21 +9,16 @@ const COLOR_STOPS = 6;
 const BATCH_COUNT = COLOR_STOPS * ALPHA_TIERS;
 
 const DARK_PALETTE: ReadonlyArray<readonly [number, number, number]> = [
-  [124, 240, 12],
-  [91, 200, 5],
-  [168, 250, 74],
-  [215, 255, 168],
-  [244, 250, 236],
-  [54, 134, 4],
+  [245, 245, 245],
+  [212, 212, 212],
+  [180, 180, 180],
+  [255, 255, 255],
+  [140, 140, 140],
+  [96, 96, 96],
 ];
 
 function clamp(v: number, min: number, max: number) {
   return Math.max(min, Math.min(max, v));
-}
-
-function smoothstep(edge0: number, edge1: number, x: number) {
-  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
-  return t * t * (3 - 2 * t);
 }
 
 export function NanoOrb() {
@@ -190,20 +185,7 @@ export function NanoOrb() {
         }
       }
 
-      let videoDuck = 0;
-      const act4 = document.getElementById("act4-depth");
-      if (act4) {
-        const r4 = act4.getBoundingClientRect();
-        const maxPin = Math.max(1, r4.height - H);
-        const pin4 = -r4.top / maxPin;
-        if (pin4 > 0.08 && pin4 < 0.96) {
-          const fadeIn = smoothstep(0.1, 0.19, pin4);
-          const fadeOut = 1 - smoothstep(0.83, 0.94, pin4);
-          videoDuck = fadeIn * fadeOut;
-        }
-      }
-
-      const targetVis = (preloaderComplete ? 1 : 0) * (1 - videoDuck);
+      const targetVis = preloaderComplete ? 1 : 0;
       currentVisibility += (targetVis - currentVisibility) * clamp(rawDt * 9, 0.05, 1);
 
       if (currentVisibility < 0.015) {
@@ -365,9 +347,9 @@ export function NanoOrb() {
       const coreGrad = ctx.createRadialGradient(orbX, orbY, 0, orbX, orbY, R * 0.92);
       const centerAlpha = 0.38 * currentVisibility;
       const midAlpha = 0.14 * currentVisibility;
-      coreGrad.addColorStop(0, `rgba(91,200,5,${centerAlpha.toFixed(3)})`);
-      coreGrad.addColorStop(0.55, `rgba(91,200,5,${midAlpha.toFixed(3)})`);
-      coreGrad.addColorStop(1, "rgba(91,200,5,0)");
+      coreGrad.addColorStop(0, `rgba(225,225,225,${centerAlpha.toFixed(3)})`);
+      coreGrad.addColorStop(0.55, `rgba(200,200,200,${midAlpha.toFixed(3)})`);
+      coreGrad.addColorStop(1, "rgba(200,200,200,0)");
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
       ctx.arc(orbX, orbY, R * 0.92, 0, Math.PI * 2);

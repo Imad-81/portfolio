@@ -1,13 +1,19 @@
 export function RegistrationRow({
   count = 4,
   light = false,
+  neutral = false,
   className = "",
 }: {
   count?: number;
   light?: boolean;
+  neutral?: boolean;
   className?: string;
 }) {
-  const strokeColor = light ? "rgba(10, 11, 11, 0.28)" : "rgba(245, 245, 247, 0.26)";
+  const strokeColor = neutral
+    ? "rgba(115, 115, 115, 0.45)"
+    : light
+      ? "rgba(10, 10, 10, 0.28)"
+      : "rgba(255, 255, 255, 0.26)";
   return (
     <div
       aria-hidden="true"
@@ -33,4 +39,3 @@ export function RegistrationRow({
     </div>
   );
 }
-

@@ -47,7 +47,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   const checkpointCtrlRef = useRef<ScrollCheckpointController | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [preloaderComplete, setPreloaderComplete] = useState(false);
-  const [polarity, setPolarity] = useState<"dark" | "paper">("dark");
+  const [polarity, setPolarity] = useState<"dark" | "paper">("paper");
   const contactOpenRef = useRef(contactOpen);
   const preloaderCompleteRef = useRef(preloaderComplete);
 

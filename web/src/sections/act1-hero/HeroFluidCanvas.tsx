@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePerfTier } from "@/src/lib/perf-tier";
 
-const HERO_VIDEO_VERT = /* glsl */ `
+const HERO_FLUID_VERT = /* glsl */ `
   uniform float uInset;
   uniform float uScrollVelocity;
 
@@ -15,12 +15,11 @@ const HERO_VIDEO_VERT = /* glsl */ `
     vUv = uv;
     vec3 pos = position;
 
-    // Normalize subtle scroll curve strictly in [-1, 1] NDC units
     float edgeMask = sin(uv.x * 3.14159265) * sin(uv.y * 3.14159265);
     float velCurve = clamp(uScrollVelocity * 0.0012, -0.036, 0.036);
 
     pos.xy *= (1.0 - uInset);
-    pos.y += uInset * 0.12;
+    pos.y -= uInset * 0.06;
     pos.y += sin(uv.x * 3.14159265) * velCurve * 0.4;
     pos.z += edgeMask * abs(velCurve) * 0.5;
 
@@ -28,14 +27,14 @@ const HERO_VIDEO_VERT = /* glsl */ `
   }
 `;
 
-const HERO_VIDEO_FRAG = /* glsl */ `
+const HERO_FLUID_FRAG = /* glsl */ `
   precision highp float;
 
-  uniform sampler2D uVideoMap;
   uniform vec2 uQuadSize;
-  uniform vec2 uVideoSize;
   uniform float uRadiusPx;
   uniform float uTime;
+  uniform float uInset;
+  uniform vec2 uPointer;
 
   varying vec2 vUv;
 
@@ -44,16 +43,31 @@ const HERO_VIDEO_FRAG = /* glsl */ `
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
   }
 
-  vec2 coverUv(vec2 uv, vec2 quadRes, vec2 vidRes) {
-    float quadAspect = quadRes.x / max(quadRes.y, 1.0);
-    float vidAspect = vidRes.x / max(vidRes.y, 1.0);
-    vec2 scale = vec2(1.0);
-    if (quadAspect > vidAspect) {
-      scale.y = vidAspect / quadAspect;
-    } else {
-      scale.x = quadAspect / vidAspect;
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+    for (int i = 0; i < 4; i++) {
+      v += a * noise(p);
+      p = rot * p * 2.02;
+      a *= 0.5;
     }
-    return (uv - 0.5) * scale + 0.5;
+    return v;
   }
 
   float interleavedGradientNoise(vec2 fragCoord, float seed) {
@@ -62,21 +76,38 @@ const HERO_VIDEO_FRAG = /* glsl */ `
   }
 
   void main() {
-    vec2 baseUv = coverUv(vUv, uQuadSize, uVideoSize);
-    vec3 col = texture2D(uVideoMap, clamp(baseUv, 0.001, 0.999)).rgb;
+    float aspect = uQuadSize.x / max(uQuadSize.y, 1.0);
+    vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
+    vec2 ptr = (uPointer - 0.5) * vec2(aspect, 1.0);
 
-    // Balanced center radial + top/bottom edge scrim for centered hero typography and HUD
-    float centerDist = length((vUv - vec2(0.5, 0.5)) * vec2(1.0, 1.35));
-    float centerScrim = (1.0 - smoothstep(0.08, 0.68, centerDist)) * 0.34;
-    float topGrad = smoothstep(0.68, 1.0, vUv.y) * 0.38;
-    float bottomGrad = smoothstep(0.36, 0.0, vUv.y) * 0.52;
-    col *= (1.0 - clamp(0.18 + centerScrim + max(topGrad, bottomGrad), 0.0, 0.68));
+    float t = uTime * 0.16;
+    vec2 warp = vec2(
+      fbm(p * 1.9 + vec2(t, -t * 0.7)),
+      fbm(p * 1.9 + vec2(-t * 0.6, t * 0.8) + 4.3)
+    );
 
-    // Pixel-accurate SDF rounded corners when hero frame detaches on scroll
+    float field = fbm(p * 2.4 + warp * 1.45 - ptr * 0.35 + vec2(t * 0.35, 0.0));
+    float contour = smoothstep(0.42, 0.78, field);
+    float ribbon = smoothstep(0.035, 0.0, abs(fract(field * 5.5) - 0.5));
+
+    // Pure white paper base with ultra-subtle architectural silver/ink flow
+    vec3 col = mix(vec3(0.992), vec3(0.925), contour);
+    col = mix(col, vec3(0.86), ribbon * 0.45);
+
+    // Keep center luminous for crisp black display typography
+    float centerDist = length((vUv - vec2(0.5, 0.5)) * vec2(1.0, 1.25));
+    float centerLift = 1.0 - smoothstep(0.08, 0.65, centerDist);
+    col = mix(col, vec3(1.0), centerLift * 0.65);
+
     vec2 pxPos = (vUv - 0.5) * uQuadSize;
     float dist = sdRoundBox(pxPos, uQuadSize * 0.5, uRadiusPx);
     float alpha = 1.0 - smoothstep(-1.2, 1.2, dist);
     if (alpha < 0.005) discard;
+
+    // Subtle hairline border when detached on scroll
+    float borderMask = smoothstep(-2.0, -0.5, dist) * (1.0 - smoothstep(-0.5, 0.8, dist));
+    float borderStrength = smoothstep(0.01, 0.05, uInset);
+    col = mix(col, vec3(0.04), borderMask * borderStrength * 0.14);
 
     float dither = (interleavedGradientNoise(gl_FragCoord.xy, uTime * 60.0) - 0.5) / 255.0;
     gl_FragColor = vec4(col + dither, alpha);
@@ -88,7 +119,6 @@ interface HeroGpuState {
   quadCam: THREE.OrthographicCamera;
   quadGeo: THREE.PlaneGeometry;
   quadMat: THREE.ShaderMaterial;
-  videoTex: THREE.VideoTexture | null;
   drawnFrames: number;
   readyFired: boolean;
 }
@@ -98,16 +128,15 @@ function createHeroGpuState(w: number, h: number): HeroGpuState {
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -2, 2);
   const quadGeo = new THREE.PlaneGeometry(2, 2, 24, 24);
   const quadMat = new THREE.ShaderMaterial({
-    vertexShader: HERO_VIDEO_VERT,
-    fragmentShader: HERO_VIDEO_FRAG,
+    vertexShader: HERO_FLUID_VERT,
+    fragmentShader: HERO_FLUID_FRAG,
     uniforms: {
-      uVideoMap: { value: null },
       uQuadSize: { value: new THREE.Vector2(w, h) },
-      uVideoSize: { value: new THREE.Vector2(1920, 1080) },
       uInset: { value: 0 },
       uScrollVelocity: { value: 0 },
       uRadiusPx: { value: 0 },
       uTime: { value: 0 },
+      uPointer: { value: new THREE.Vector2(0.5, 0.5) },
     },
     transparent: true,
     depthTest: false,
@@ -122,32 +151,39 @@ function createHeroGpuState(w: number, h: number): HeroGpuState {
     quadCam,
     quadGeo,
     quadMat,
-    videoTex: null,
     drawnFrames: 0,
     readyFired: false,
   };
 }
 
-interface HeroStageProps {
-  videoElRef: React.RefObject<HTMLVideoElement | null>;
-  scrollProgressRef: React.RefObject<number>;
-  scrollVelocityRef: React.RefObject<number>;
-  onReady: () => void;
-}
-
 function HeroStage({
-  videoElRef,
   scrollProgressRef,
   scrollVelocityRef,
   onReady,
-}: HeroStageProps) {
+}: {
+  scrollProgressRef: React.RefObject<number>;
+  scrollVelocityRef: React.RefObject<number>;
+  onReady: () => void;
+}) {
   const { size } = useThree();
   const gpuRef = useRef<HeroGpuState | null>(null);
   const onReadyRef = useRef(onReady);
+  const pointerRef = useRef({ x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 });
 
   useEffect(() => {
     onReadyRef.current = onReady;
   }, [onReady]);
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      pointerRef.current.tx = e.clientX / w;
+      pointerRef.current.ty = 1 - e.clientY / h;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
 
   useEffect(() => {
     const g = createHeroGpuState(size.width || 1440, size.height || 900);
@@ -155,31 +191,20 @@ function HeroStage({
 
     return () => {
       gpuRef.current = null;
-      g.videoTex?.dispose();
       g.quadGeo.dispose();
       g.quadMat.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const g = gpuRef.current;
-    const vid = videoElRef.current;
-    if (!g || !vid || vid.readyState < 2) return;
+    if (!g) return;
 
-    if (!g.videoTex) {
-      const tex = new THREE.VideoTexture(vid);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.minFilter = THREE.LinearFilter;
-      tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = false;
-      g.videoTex = tex;
-      g.quadMat.uniforms.uVideoMap.value = tex;
-    }
-
-    if (vid.videoWidth > 0) {
-      g.quadMat.uniforms.uVideoSize.value.set(vid.videoWidth, vid.videoHeight);
-    }
+    const dt = Math.min(delta, 0.05);
+    const p = pointerRef.current;
+    p.x += (p.tx - p.x) * (1 - Math.exp(-5 * dt));
+    p.y += (p.ty - p.y) * (1 - Math.exp(-5 * dt));
 
     const t = state.clock.elapsedTime;
     const renderer = state.gl;
@@ -189,7 +214,7 @@ function HeroStage({
     const scrollProg = scrollProgressRef.current ?? 0;
     const scrollVel = scrollVelocityRef.current ?? 0;
 
-    const inset = THREE.MathUtils.smoothstep(scrollProg, 0.06, 0.92) * 0.105;
+    const inset = THREE.MathUtils.smoothstep(scrollProg, 0.06, 0.92) * 0.13;
     const radiusPx = THREE.MathUtils.smoothstep(scrollProg, 0.04, 0.6) * 26.0;
 
     const qu = g.quadMat.uniforms;
@@ -198,6 +223,7 @@ function HeroStage({
     qu.uScrollVelocity.value = scrollVel;
     qu.uRadiusPx.value = radiusPx;
     qu.uTime.value = t;
+    qu.uPointer.value.set(p.x, p.y);
 
     renderer.clear(true, true, false);
     renderer.render(g.quadScene, g.quadCam);
@@ -216,13 +242,11 @@ function HeroStage({
 
 export default function HeroFluidCanvas({
   active,
-  videoElRef,
   scrollProgressRef,
   scrollVelocityRef,
   onReady,
 }: {
   active: boolean;
-  videoElRef: React.RefObject<HTMLVideoElement | null>;
   scrollProgressRef: React.RefObject<number>;
   scrollVelocityRef: React.RefObject<number>;
   onReady: () => void;
@@ -250,13 +274,12 @@ export default function HeroFluidCanvas({
         frameloop={active ? "always" : "never"}
         onCreated={({ gl }) => {
           gl.autoClear = false;
-          gl.setClearColor(0x000000, 0);
+          gl.setClearColor(0xffffff, 0);
           gl.outputColorSpace = THREE.SRGBColorSpace;
           gl.toneMapping = THREE.NoToneMapping;
         }}
       >
         <HeroStage
-          videoElRef={videoElRef}
           scrollProgressRef={scrollProgressRef}
           scrollVelocityRef={scrollVelocityRef}
           onReady={onReady}

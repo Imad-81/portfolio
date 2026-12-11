@@ -66,14 +66,14 @@ export function ContactDrawer({
       >
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8FE33C]">
+            <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#A3A3A3]">
               Get in touch
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close contact drawer"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#232625] bg-[#0E100F] text-[#F5F5F7] transition-colors hover:border-[#2DA308] hover:bg-[#2DA308]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#262626] bg-[#121212] text-[#FFFFFF] transition-colors hover:border-[#FFFFFF] hover:bg-[#FFFFFF] hover:text-[#0A0A0A]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -87,11 +87,11 @@ export function ContactDrawer({
           </p>
 
           {submitted ? (
-            <div className="mt-8 rounded-[4px] border border-[#2DA308]/50 bg-[#0E100F] p-6">
-              <p className="text-lg font-semibold text-[#F5F5F7]">
+            <div className="mt-8 rounded-[4px] border border-[#FFFFFF]/25 bg-[#121212] p-6">
+              <p className="text-lg font-semibold text-[#FFFFFF]">
                 Brief prepared for {PORTFOLIO_INFO.fullName}.
               </p>
-              <p className="mt-2 text-[15px] leading-[1.5] text-[#A3AAA7]">
+              <p className="mt-2 text-[15px] leading-[1.5] text-[#A3A3A3]">
                 Copy your brief below and reach out directly via GitHub or LinkedIn.
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
@@ -101,9 +101,9 @@ export function ContactDrawer({
                   className="ss-btn ss-btn--light"
                 >
                   {copied ? (
-                    <Check className="h-4 w-4 text-[#2DA308]" />
+                    <Check className="h-4 w-4 text-[#0A0A0A]" />
                   ) : (
-                    <Copy className="h-4 w-4 text-[#2DA308]" />
+                    <Copy className="h-4 w-4 text-[#0A0A0A]" />
                   )}
                   <span className="ss-btn__label">
                     {copied ? "Copied brief" : "Copy brief"}
@@ -139,7 +139,7 @@ export function ContactDrawer({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your name"
-                  className="mt-2 w-full rounded-[2px] border border-[#232625] bg-[#0E100F] px-4 py-3 text-[15px] text-[#F5F5F7] placeholder-[#5E6462] outline-none focus:border-[#2DA308]"
+                  className="mt-2 w-full rounded-[2px] border border-[#262626] bg-[#121212] px-4 py-3 text-[15px] text-[#FFFFFF] placeholder-[#737373] outline-none focus:border-[#FFFFFF]"
                 />
               </div>
               <div>
@@ -151,7 +151,7 @@ export function ContactDrawer({
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
                   placeholder="Company, lab, or project"
-                  className="mt-2 w-full rounded-[2px] border border-[#232625] bg-[#0E100F] px-4 py-3 text-[15px] text-[#F5F5F7] placeholder-[#5E6462] outline-none focus:border-[#2DA308]"
+                  className="mt-2 w-full rounded-[2px] border border-[#262626] bg-[#121212] px-4 py-3 text-[15px] text-[#FFFFFF] placeholder-[#737373] outline-none focus:border-[#FFFFFF]"
                 />
               </div>
               <div>
@@ -161,7 +161,7 @@ export function ContactDrawer({
                 <select
                   value={scope}
                   onChange={(e) => setScope(e.target.value)}
-                  className="mt-2 w-full rounded-[2px] border border-[#232625] bg-[#0E100F] px-4 py-3 text-[15px] text-[#F5F5F7] outline-none focus:border-[#2DA308]"
+                  className="mt-2 w-full rounded-[2px] border border-[#262626] bg-[#121212] px-4 py-3 text-[15px] text-[#FFFFFF] outline-none focus:border-[#FFFFFF]"
                 >
                   <option>Full-Stack Architecture</option>
                   <option>Applied AI / ML Pipeline</option>
@@ -178,7 +178,7 @@ export function ContactDrawer({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Project scope, timeline, or collaboration details..."
-                  className="mt-2 w-full resize-none rounded-[2px] border border-[#232625] bg-[#0E100F] px-4 py-3 text-[15px] text-[#F5F5F7] placeholder-[#5E6462] outline-none focus:border-[#2DA308]"
+                  className="mt-2 w-full resize-none rounded-[2px] border border-[#262626] bg-[#121212] px-4 py-3 text-[15px] text-[#FFFFFF] placeholder-[#737373] outline-none focus:border-[#FFFFFF]"
                 />
               </div>
               <button type="submit" className="ss-btn ss-btn--light w-full justify-center">
@@ -198,19 +198,19 @@ export function ContactDrawer({
             className="flex items-center justify-between hover:text-[#F5F5F7]"
           >
             <span>GitHub — @Imad-81</span>
-            <ExternalLink className="h-4 w-4 text-[#3DBB12]" />
+            <ExternalLink className="h-4 w-4 text-[#FFFFFF]" />
           </a>
           <a
             href={PORTFOLIO_INFO.links.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between hover:text-[#F5F5F7]"
+            className="flex items-center justify-between hover:text-[#FFFFFF]"
           >
             <span>LinkedIn — {PORTFOLIO_INFO.fullName}</span>
-            <ExternalLink className="h-4 w-4 text-[#3DBB12]" />
+            <ExternalLink className="h-4 w-4 text-[#FFFFFF]" />
           </a>
-          <div className="flex items-center gap-3 text-[#86868B]">
-            <MapPin className="h-4 w-4 text-[#3DBB12]" />
+          <div className="flex items-center gap-3 text-[#737373]">
+            <MapPin className="h-4 w-4 text-[#FFFFFF]" />
             <span>
               {PORTFOLIO_INFO.location} · {PORTFOLIO_INFO.gps.lat} · {PORTFOLIO_INFO.gps.lng}
             </span>

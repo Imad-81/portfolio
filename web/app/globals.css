@@ -2,28 +2,22 @@
 
 :root {
   --ss-void: #000000;
-  --ss-ink: #030404;
-  --ss-graphite-950: #08090a;
-  --ss-graphite-900: #0e100f;
-  --ss-graphite-800: #161817;
-  --ss-graphite-700: #232625;
-  --ss-steel-500: #5e6462;
-  --ss-steel-300: #a3aaa7;
+  --ss-ink: #0a0a0a;
+  --ss-graphite-950: #0a0a0a;
+  --ss-graphite-900: #121212;
+  --ss-graphite-800: #1a1a1a;
+  --ss-graphite-700: #262626;
+  --ss-steel-500: #525252;
+  --ss-steel-300: #a3a3a3;
 
-  --ss-white: #f5f5f7;
-  --ss-white-80: rgba(245, 245, 247, 0.8);
-  --ss-grey: #86868b;
-  --ss-line-strong: rgba(245, 245, 247, 0.22);
+  --ss-white: #ffffff;
+  --ss-white-80: rgba(255, 255, 255, 0.8);
+  --ss-grey: #737373;
+  --ss-line-strong: rgba(255, 255, 255, 0.22);
 
-  --ss-green-hi: #e2ffb8;
-  --ss-green-lime: #8fe33c;
-  --ss-green: #3dbb12;
-  --ss-green-logo: #2da308;
-  --ss-green-deep: #144b03;
-
-  --ss-paper: #f3f4f3;
-  --ss-on-paper: #0a0b0b;
-  --ss-paper-line: rgba(10, 11, 11, 0.12);
+  --ss-paper: #ffffff;
+  --ss-on-paper: #0a0a0a;
+  --ss-paper-line: rgba(10, 10, 10, 0.14);
 
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --t-hero: clamp(2.5rem, 1rem + 4.8vw, 6.25rem);
@@ -60,7 +54,7 @@
   }
 
   ::selection {
-    background: var(--ss-green-logo);
+    background: var(--ss-ink);
     color: var(--ss-white);
   }
 }
@@ -89,7 +83,7 @@
   }
 }
 
-/* Lusion Mirror-Symmetric Dot-to-Arrow Flat Button */
+/* Lusion Mirror-Symmetric Dot-to-Arrow Flat Button (Pure B&W) */
 .ss-btn {
   position: relative;
   display: inline-flex;
@@ -113,20 +107,20 @@
 .ss-btn--light {
   background: var(--ss-white);
   color: var(--ss-on-paper);
-  border: 1px solid rgba(245, 245, 247, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.9);
 }
 
 .ss-btn--dark {
-  background: var(--ss-graphite-800);
+  background: var(--ss-ink);
   color: var(--ss-white);
-  border: 1px solid var(--ss-line-strong);
+  border: 1px solid rgba(10, 10, 10, 0.9);
 }
 
 .ss-btn__dot {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--ss-green-logo);
+  background: currentColor;
   flex-shrink: 0;
   transition: transform 240ms var(--ease-out-expo), opacity 200ms ease;
 }
@@ -143,11 +137,19 @@
   transition: transform 260ms var(--ease-out-expo), opacity 200ms ease;
 }
 
-.ss-btn:hover,
-.ss-btn:focus-visible {
-  background: var(--ss-green-logo);
-  border-color: var(--ss-green);
+.ss-btn--light:hover,
+.ss-btn--light:focus-visible {
+  background: var(--ss-ink);
+  border-color: var(--ss-white);
   color: var(--ss-white);
+  outline: none;
+}
+
+.ss-btn--dark:hover,
+.ss-btn--dark:focus-visible {
+  background: var(--ss-white);
+  border-color: var(--ss-ink);
+  color: var(--ss-ink);
   outline: none;
 }
 
@@ -185,7 +187,7 @@
 .ss-slot-link__clone {
   position: absolute;
   inset: 100% 0 auto 0;
-  color: var(--ss-green-lime);
+  color: var(--ss-ink);
   transition: transform 280ms var(--ease-signal);
 }
 

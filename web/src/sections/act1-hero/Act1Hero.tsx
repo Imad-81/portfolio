@@ -19,7 +19,6 @@ export function Act1Hero() {
   const { openContact, scrollToTarget, preloaderComplete, lenisVelocityRef } = useShell();
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const videoElRef = useRef<HTMLVideoElement | null>(null);
   const scrollProgressRef = useRef(0);
   const scrollVelocityRef = useRef(0);
 
@@ -36,16 +35,6 @@ export function Act1Hero() {
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
-
-  useEffect(() => {
-    const vid = videoElRef.current;
-    if (!vid) return;
-    if (heroActive) {
-      vid.play().catch(() => {});
-    } else {
-      vid.pause();
-    }
-  }, [heroActive]);
 
   // GSAP line-masked entrance choreography when preloader opens
   useEffect(() => {
@@ -150,22 +139,7 @@ export function Act1Hero() {
       className="relative h-[185svh] w-full bg-transparent"
     >
       <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pb-6 pt-20 sm:pb-8 sm:pt-24">
-        {/* Native fallback / texture source video (stays 100% visible until WebGL renders 2 live frames) */}
-        <video
-          ref={videoElRef}
-          src={HERO_DATA.videoSrc}
-          poster={HERO_DATA.posterSrc}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className={`pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover transition-opacity duration-500 ${
-            fluidReady ? "opacity-0" : "opacity-100"
-          }`}
-        />
-
-        {/* Readability vignette when native video fallback is showing */}
+        {/* Static white/paper subtle gradient fallback until WebGL renders 2 live frames */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500 ${
@@ -173,14 +147,13 @@ export function Act1Hero() {
           }`}
           style={{
             background:
-              "radial-gradient(ellipse 68% 54% at 50% 50%, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.22) 100%), linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.16) 42%, rgba(0,0,0,0.68) 100%)",
+              "radial-gradient(ellipse 68% 54% at 50% 50%, #FFFFFF 0%, #F4F4F4 100%)",
           }}
         />
 
-        {/* Detaching rounded WebGL Hero Video Quad */}
+        {/* Detaching rounded WebGL Hero Monochrome Field */}
         <HeroFluidCanvas
           active={heroActive}
-          videoElRef={videoElRef}
           scrollProgressRef={scrollProgressRef}
           scrollVelocityRef={scrollVelocityRef}
           onReady={() => setFluidReady(true)}
@@ -193,7 +166,7 @@ export function Act1Hero() {
             className="col-span-full mx-auto flex max-w-[74rem] flex-col items-center text-center"
           >
             <h1
-              className="font-semibold tracking-[-0.035em] text-[#F5F5F7] drop-shadow-[0_4px_24px_rgba(0,0,0,0.35)]"
+              className="font-semibold tracking-[-0.035em] text-[#0A0A0A]"
               style={{
                 fontSize: "var(--t-hero)",
                 lineHeight: 0.96,
@@ -213,7 +186,7 @@ export function Act1Hero() {
 
             <p
               data-hero-stagger
-              className="mx-auto mt-5 max-w-[46ch] text-[15px] leading-[1.55] text-[#F5F5F7]/85 opacity-0 sm:mt-6 sm:text-[18px]"
+              className="mx-auto mt-5 max-w-[46ch] text-[15px] leading-[1.55] text-[#525252] opacity-0 sm:mt-6 sm:text-[18px]"
             >
               {HERO_DATA.support}
             </p>
@@ -226,7 +199,7 @@ export function Act1Hero() {
                 type="button"
                 data-magnetic
                 onClick={openContact}
-                className="ss-btn ss-btn--light"
+                className="ss-btn ss-btn--dark"
               >
                 <span className="ss-btn__dot" />
                 <span className="ss-btn__label">{HERO_DATA.primaryCta}</span>
@@ -237,10 +210,10 @@ export function Act1Hero() {
                 type="button"
                 data-magnetic
                 onClick={scrollPastHero}
-                className="ss-btn group border border-[#F5F5F7]/22 bg-[#08090A]/65 text-[#F5F5F7] backdrop-blur-md"
+                className="ss-btn group border border-[#0A0A0A]/20 bg-[#FFFFFF]/80 text-[#0A0A0A] backdrop-blur-md hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF]"
               >
                 <span className="ss-btn__label">{HERO_DATA.secondaryCta}</span>
-                <ArrowDown className="h-4 w-4 text-[#8FE33C] transition-[transform,color] duration-200 group-hover:translate-y-0.5 group-hover:text-[#F5F5F7] group-focus-visible:translate-y-0.5 group-focus-visible:text-[#F5F5F7]" />
+                <ArrowDown className="h-4 w-4 text-[#0A0A0A] transition-[transform,color] duration-200 group-hover:translate-y-0.5 group-hover:text-[#FFFFFF] group-focus-visible:translate-y-0.5 group-focus-visible:text-[#FFFFFF]" />
               </button>
             </div>
           </div>
@@ -253,15 +226,15 @@ export function Act1Hero() {
               data-hero-exit-cue
               className="tnum flex items-center justify-between gap-4 text-[13px] font-medium opacity-0"
             >
-              <span className="text-[#8FE33C]">01 · Handing off</span>
-              <span className="tracking-[0.04em] uppercase text-[#F5F5F7]/85">
+              <span className="text-[#FFFFFF]">01 · Handing off</span>
+              <span className="tracking-[0.04em] uppercase text-[#A3A3A3]">
                 Next · Experience &amp; Leadership
               </span>
-              <span className="hidden text-[#A3AAA7] sm:inline">Hyderabad, India</span>
+              <span className="hidden text-[#737373] sm:inline">Hyderabad, India</span>
             </div>
 
             <div data-hero-stagger className="opacity-0">
-              <RegistrationRow count={4} />
+              <RegistrationRow count={4} neutral />
             </div>
           </div>
         </div>

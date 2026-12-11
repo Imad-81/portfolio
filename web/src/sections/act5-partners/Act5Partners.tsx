@@ -127,20 +127,20 @@ export function Act5Partners() {
       id="act5-partners"
       ref={sectionRef}
       aria-label="Core stack and engineering capabilities"
-      className="relative bg-transparent pt-10 pb-24 sm:pt-14 sm:pb-32 lg:pt-16 lg:pb-36"
+      className="relative bg-transparent pt-24 pb-24 sm:pt-32 sm:pb-32 lg:pt-36 lg:pb-36"
     >
       {/* Header */}
       <div data-act5-header className="ss-grid relative z-[20] gap-y-10 pb-16 sm:pb-24">
         <div className="col-span-4 sm:col-span-6 lg:col-span-8">
           <p
             data-act5-stagger
-            className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8FE33C] opacity-0"
+            className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#A3A3A3] opacity-0"
           >
             {PARTNERS_DATA.eyebrow}
           </p>
 
           <h2
-            className="mt-4 font-semibold tracking-[-0.035em] text-[#F5F5F7]"
+            className="mt-4 font-semibold tracking-[-0.035em] text-[#FFFFFF]"
             style={{
               fontSize: "var(--t-statement)",
               lineHeight: 1.06,
@@ -158,7 +158,7 @@ export function Act5Partners() {
 
           <p
             data-act5-stagger
-            className="mt-6 max-w-[54ch] text-[16px] leading-[1.6] text-[#A3AAA7] opacity-0 sm:text-[18px]"
+            className="mt-6 max-w-[54ch] text-[16px] leading-[1.6] text-[#A3A3A3] opacity-0 sm:text-[18px]"
           >
             {PARTNERS_DATA.lead}
           </p>
@@ -168,7 +168,7 @@ export function Act5Partners() {
           data-act5-stagger
           className="col-span-4 flex flex-col justify-end gap-2 opacity-0 sm:col-span-6 lg:col-span-4 lg:items-end"
         >
-          <span className="tnum text-[13px] font-medium text-[#86868B]">
+          <span className="tnum text-[13px] font-medium text-[#737373]">
             21 core technologies &amp; runtimes
           </span>
         </div>
@@ -214,12 +214,12 @@ export function Act5Partners() {
                   {strip.map((item) => (
                     <div
                       key={`${dup}-${item.name}`}
-                      className="group flex h-[84px] w-[200px] shrink-0 flex-col justify-center rounded-[12px] border border-[#F5F5F7]/[0.09] bg-[#0B0D0C]/85 px-6 backdrop-blur-sm transition-[border-color,background-color] duration-300 hover:border-[#3DBB12]/50 hover:bg-[#111612]/95 sm:h-[96px] sm:w-[232px]"
+                      className="group flex h-[84px] w-[200px] shrink-0 flex-col justify-center rounded-[12px] border border-[#FFFFFF]/[0.12] bg-[#0B0B0B]/90 px-6 backdrop-blur-sm transition-[border-color,background-color] duration-300 hover:border-[#FFFFFF]/45 hover:bg-[#161616] sm:h-[96px] sm:w-[232px]"
                     >
-                      <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8FE33C]/85">
+                      <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#737373]">
                         {item.category}
                       </span>
-                      <span className="mt-1 text-[17px] font-semibold tracking-[-0.02em] text-[#F5F5F7] transition-transform duration-300 group-hover:translate-x-1 sm:text-[18px]">
+                      <span className="mt-1 text-[17px] font-semibold tracking-[-0.02em] text-[#FFFFFF] transition-transform duration-300 group-hover:translate-x-1 sm:text-[18px]">
                         {item.name}
                       </span>
                     </div>
@@ -235,9 +235,9 @@ export function Act5Partners() {
       <div className="ss-grid relative z-[20] mt-24 sm:mt-32">
         <div className="col-span-full space-y-3">
           <RegistrationRow count={4} />
-          <div className="flex items-center justify-between text-[13px] font-medium text-[#86868B]">
-            <span className="text-[#8FE33C]">05  End of stack</span>
-            <span className="uppercase tracking-[0.04em] text-[#F5F5F7]/75">
+          <div className="flex items-center justify-between text-[13px] font-medium text-[#737373]">
+            <span className="text-[#FFFFFF]">04  End of stack</span>
+            <span className="uppercase tracking-[0.04em] text-[#A3A3A3]">
               Next · Get in touch
             </span>
             <span>Built in Hyderabad</span>

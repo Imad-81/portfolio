@@ -86,7 +86,7 @@ export function Act0Preloader({ onComplete }: { onComplete: () => void }) {
           <svg viewBox={markViewBox} className="h-7 w-auto" aria-hidden="true">
             <path d={crescent1} fill="#F5F5F7" />
             <path d={crescent2} fill="#F5F5F7" />
-            <path d={sCore} fill="#2DA308" />
+            <path d={sCore} fill="#FFFFFF" />
           </svg>
           <span className="text-[15px] font-semibold tracking-[-0.02em]">
             IMAD
@@ -141,9 +141,9 @@ export function Act0Preloader({ onComplete }: { onComplete: () => void }) {
         </span>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-[#161817]">
+      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-[#1A1A1A]">
         <div
-          className="h-full bg-gradient-to-r from-[#144B03] via-[#2DA308] to-[#8FE33C] transition-all duration-100"
+          className="h-full bg-[#FFFFFF] transition-all duration-100"
           style={{ width: `${progress}%` }}
         />
       </div>

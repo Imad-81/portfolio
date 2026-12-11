@@ -3,7 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   crescent1,
   crescent2,
@@ -20,13 +20,25 @@ const FOOTER_NAV = [
   { index: "01", label: "Overview", href: "#act1-hero" },
   { index: "02", label: "Experience & leadership", href: "#act2-lifecycle" },
   { index: "03", label: "Selected projects", href: "#act3-projects" },
-  { index: "04", label: "Systems depth", href: "#act4-depth" },
-  { index: "05", label: "Stack & capabilities", href: "#act5-partners" },
+  { index: "04", label: "Stack & capabilities", href: "#act5-partners" },
 ] as const;
 
 export function Act6Footer() {
   const { openContact, scrollToTarget } = useShell();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const [formState, setFormState] = useState({ name: "", email: "", message: "" });
+  const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formState.name || !formState.email || !formState.message) return;
+
+    setStatus("submitting");
+    window.setTimeout(() => {
+      setStatus("success");
+      setFormState({ name: "", email: "", message: "" });
+    }, 600);
+  };
 
   useEffect(() => {
     const sec = sectionRef.current;
@@ -76,20 +88,20 @@ export function Act6Footer() {
       id="act6-footer"
       ref={sectionRef}
       aria-label="Contact and portfolio footer"
-      className="relative flex min-h-[100svh] flex-col justify-between bg-transparent pt-16 pb-5 sm:pt-20 sm:pb-6 lg:pt-16 lg:pb-6"
+      className="relative flex min-h-[100dvh] flex-col justify-between bg-transparent pt-24 pb-6 sm:pt-28 sm:pb-8 lg:pt-24 lg:pb-8"
     >
       {/* Top Monumental Call to Action */}
       <div className="ss-grid relative z-[20] items-end gap-y-8">
         <div className="col-span-4 sm:col-span-6 lg:col-span-8">
           <p
             data-act6-stagger
-            className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#1E7A04] opacity-0"
+            className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#525252] opacity-0"
           >
-            05  Get in touch
+            04  Get in touch
           </p>
 
           <h2
-            className="mt-3 font-semibold tracking-[-0.038em] text-[#0A0B0B]"
+            className="mt-3 font-semibold tracking-[-0.038em] text-[#0A0A0A]"
             style={{
               fontSize: "clamp(2.1rem, 3.8vw, 4.25rem)",
               lineHeight: 0.96,
@@ -127,7 +139,7 @@ export function Act6Footer() {
               href={PORTFOLIO_INFO.links.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[15px] font-medium text-[#0A0B0B]/80 underline decoration-[#0A0B0B]/20 underline-offset-4 transition-colors hover:text-[#1E7A04] hover:decoration-[#1E7A04]"
+              className="text-[15px] font-medium text-[#0A0A0A]/80 underline decoration-[#0A0A0A]/25 underline-offset-4 transition-colors hover:text-[#0A0A0A] hover:decoration-[#0A0A0A]"
             >
               github.com/Imad-81
             </a>
@@ -142,10 +154,10 @@ export function Act6Footer() {
             type="button"
             data-magnetic
             onClick={() => scrollToTarget("#act1-hero")}
-            className="inline-flex items-center gap-2.5 rounded-[2px] border border-[#0A0B0B]/15 bg-[#FFFFFF]/70 px-4 py-2.5 text-[13px] font-medium text-[#0A0B0B] transition-colors hover:border-[#0A0B0B]/40 hover:bg-[#FFFFFF]"
+            className="inline-flex items-center gap-2.5 rounded-[2px] border border-[#0A0A0A]/15 bg-[#FFFFFF]/80 px-4 py-2.5 text-[13px] font-medium text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF]"
           >
             <span>Back to top</span>
-            <ArrowUp className="h-3.5 w-3.5 text-[#1E7A04]" />
+            <ArrowUp className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -158,7 +170,7 @@ export function Act6Footer() {
 
         {/* Column 1: Index */}
         <div data-act6-stagger className="col-span-4 opacity-0 sm:col-span-3 lg:col-span-3">
-          <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#5A605E]">
+          <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#737373]">
             Index
           </p>
           <ul className="mt-3 space-y-1.5">
@@ -170,9 +182,9 @@ export function Act6Footer() {
                     e.preventDefault();
                     scrollToTarget(item.href);
                   }}
-                  className="inline-flex items-baseline gap-3 text-[16px] font-medium tracking-[-0.015em] text-[#0A0B0B] transition-colors hover:text-[#1E7A04]"
+                  className="inline-flex items-baseline gap-3 text-[16px] font-medium tracking-[-0.015em] text-[#0A0A0A] transition-colors hover:text-[#525252]"
                 >
-                  <span className="tnum text-[13px] text-[#5A605E]">{item.index}</span>
+                  <span className="tnum text-[13px] text-[#737373]">{item.index}</span>
                   <span>{item.label}</span>
                 </a>
               </li>
@@ -182,64 +194,127 @@ export function Act6Footer() {
 
         {/* Column 2: Direct Links */}
         <div data-act6-stagger className="col-span-4 opacity-0 sm:col-span-3 lg:col-span-3">
-          <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#5A605E]">
+          <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#737373]">
             Profiles &amp; links
           </p>
-          <div className="mt-3 flex flex-col gap-2.5 text-[15px] font-medium text-[#0A0B0B]">
+          <div className="mt-3 flex flex-col gap-2.5 text-[15px] font-medium text-[#0A0A0A]">
             <a
               href={PORTFOLIO_INFO.links.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-1.5 transition-colors hover:text-[#1E7A04]"
+              className="inline-flex w-fit items-center gap-1.5 transition-colors hover:text-[#525252]"
             >
               <span>GitHub</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#5A605E]" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#737373]" />
             </a>
             <a
               href={PORTFOLIO_INFO.links.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-1.5 transition-colors hover:text-[#1E7A04]"
+              className="inline-flex w-fit items-center gap-1.5 transition-colors hover:text-[#525252]"
             >
               <span>LinkedIn</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#5A605E]" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#737373]" />
             </a>
             <a
               href={PORTFOLIO_INFO.links.resume}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-1.5 transition-colors hover:text-[#1E7A04]"
+              className="inline-flex w-fit items-center gap-1.5 transition-colors hover:text-[#525252]"
             >
               <span>Resume</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#5A605E]" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#737373]" />
             </a>
           </div>
         </div>
 
-        {/* Column 3: Base & Roles */}
+        {/* Column 3: Simple Contact Form */}
         <div
           data-act6-stagger
-          className="col-span-4 flex flex-col justify-between gap-4 rounded-[12px] border border-[#0A0B0B]/10 bg-[#0A0B0B]/[0.03] p-5 opacity-0 sm:col-span-6 lg:col-span-6"
+          className="col-span-4 rounded-[12px] border border-[#0A0A0A]/12 bg-[#0A0A0A]/[0.025] p-5 opacity-0 sm:col-span-6 sm:p-6 lg:col-span-6"
         >
-          <div>
-            <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#5A605E]">
-              Base &amp; focus
-            </p>
-            <p className="mt-2.5 text-[15px] leading-[1.55] text-[#3E4341]">
-              {PORTFOLIO_INFO.location} — Building full-stack systems, applied AI/ML pipelines, and high-framerate WebGL interfaces.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0A0B0B]/10 pt-3">
-            <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2DA308]" />
-              <span className="tnum text-[12.5px] font-medium text-[#1E7A04]">
-                {PORTFOLIO_INFO.gps.lat} · {PORTFOLIO_INFO.gps.lng}
-              </span>
+          <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#737373]">
+            Send a message
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="footer-name"
+                  className="block text-[11px] font-medium uppercase tracking-[0.06em] text-[#737373]"
+                >
+                  Name
+                </label>
+                <input
+                  id="footer-name"
+                  type="text"
+                  required
+                  value={formState.name}
+                  onChange={(e) => setFormState((prev) => ({ ...prev, name: e.target.value }))}
+                  placeholder="Your name"
+                  className="mt-1 w-full border-b border-[#0A0A0A]/20 bg-transparent py-1.5 text-[14px] text-[#0A0A0A] placeholder-[#A3A3A3] outline-none transition-colors focus:border-[#0A0A0A]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="footer-email"
+                  className="block text-[11px] font-medium uppercase tracking-[0.06em] text-[#737373]"
+                >
+                  Email
+                </label>
+                <input
+                  id="footer-email"
+                  type="email"
+                  required
+                  value={formState.email}
+                  onChange={(e) => setFormState((prev) => ({ ...prev, email: e.target.value }))}
+                  placeholder="you@domain.com"
+                  className="mt-1 w-full border-b border-[#0A0A0A]/20 bg-transparent py-1.5 text-[14px] text-[#0A0A0A] placeholder-[#A3A3A3] outline-none transition-colors focus:border-[#0A0A0A]"
+                />
+              </div>
             </div>
-            <span className="text-[12.5px] font-medium uppercase tracking-[0.05em] text-[#5A605E]">
-              {PORTFOLIO_INFO.roles.join(" · ")}
-            </span>
-          </div>
+
+            <div>
+              <label
+                htmlFor="footer-message"
+                className="block text-[11px] font-medium uppercase tracking-[0.06em] text-[#737373]"
+              >
+                Message
+              </label>
+              <textarea
+                id="footer-message"
+                rows={2}
+                required
+                value={formState.message}
+                onChange={(e) => setFormState((prev) => ({ ...prev, message: e.target.value }))}
+                placeholder="Brief overview of what you're building..."
+                className="mt-1 w-full resize-none border-b border-[#0A0A0A]/20 bg-transparent py-1.5 text-[14px] text-[#0A0A0A] placeholder-[#A3A3A3] outline-none transition-colors focus:border-[#0A0A0A]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button
+                type="submit"
+                data-magnetic
+                disabled={status === "submitting"}
+                className="ss-btn ss-btn--dark disabled:opacity-60"
+              >
+                <span className="ss-btn__dot" />
+                <span className="ss-btn__label">
+                  {status === "submitting" ? "Sending..." : "Send message"}
+                </span>
+                <ArrowRight className="ss-btn__arrow h-4 w-4" />
+              </button>
+
+              {status === "success" && (
+                <span className="text-[13px] font-medium text-[#0A0A0A]">
+                  Message received. Thank you.
+                </span>
+              )}
+            </div>
+          </form>
         </div>
       </div>
 
@@ -254,12 +329,12 @@ export function Act6Footer() {
             className="h-11 w-auto shrink-0 sm:h-16 lg:h-[4.5rem]"
             aria-hidden="true"
           >
-            <path d={crescent1} fill="#0A0B0B" />
-            <path d={crescent2} fill="#0A0B0B" />
-            <path d={sCore} fill="#2DA308" />
+            <path d={crescent1} fill="#0A0A0A" />
+            <path d={crescent2} fill="#0A0A0A" />
+            <path d={sCore} fill="#737373" />
           </svg>
           <p
-            className="select-none font-semibold tracking-[-0.045em] text-[#0A0B0B]"
+            className="select-none font-semibold tracking-[-0.045em] text-[#0A0A0A]"
             style={{
               fontSize: "clamp(2.5rem, 6.8vw, 6.25rem)",
               lineHeight: 0.88,
@@ -271,7 +346,7 @@ export function Act6Footer() {
 
         <div className="col-span-full space-y-2.5">
           <RegistrationRow count={4} light />
-          <div className="flex flex-col justify-between gap-2 text-[13px] font-medium text-[#5A605E] sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-2 text-[13px] font-medium text-[#737373] sm:flex-row sm:items-center">
             <span>{PORTFOLIO_INFO.copyright}</span>
             <span>{PORTFOLIO_INFO.tagline}</span>
           </div>

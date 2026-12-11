@@ -417,7 +417,7 @@ function RibbonStage({
         uTime: { value: 0 },
         uPointerWorld: { value: new THREE.Vector2(0, 0) },
         uScrollVel: { value: 0 },
-        uColor: { value: new THREE.Color("#2DA308") },
+        uColor: { value: new THREE.Color("#737373") },
         uOpacity: { value: 0 },
       },
       transparent: true,

@@ -126,13 +126,13 @@ export function Act2Lifecycle() {
         <div className="col-span-4 sm:col-span-6 lg:col-span-8">
           <p
             data-act2-header-item
-            className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8FE33C] opacity-0"
+            className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#A3A3A3] opacity-0"
           >
             {COMPANY_LIFECYCLE.eyebrow}
           </p>
 
           <h2
-            className="mt-4 font-semibold tracking-[-0.035em] text-[#F5F5F7]"
+            className="mt-4 font-semibold tracking-[-0.035em] text-[#FFFFFF]"
             style={{
               fontSize: "var(--t-statement)",
               lineHeight: 1.06,
@@ -150,7 +150,7 @@ export function Act2Lifecycle() {
 
           <p
             data-act2-header-item
-            className="mt-6 max-w-[52ch] text-[17px] leading-[1.55] text-[#A3AAA7] opacity-0 sm:text-[18px]"
+            className="mt-6 max-w-[52ch] text-[17px] leading-[1.55] text-[#A3A3A3] opacity-0 sm:text-[18px]"
           >
             {COMPANY_LIFECYCLE.lead}
           </p>
@@ -161,12 +161,12 @@ export function Act2Lifecycle() {
             {COMPANY_LIFECYCLE.metrics.map((m) => (
               <div key={m.label} data-act2-header-item className="opacity-0">
                 <div
-                  className="tnum font-semibold tracking-[-0.035em] text-[#F5F5F7]"
+                  className="tnum font-semibold tracking-[-0.035em] text-[#FFFFFF]"
                   style={{ fontSize: "var(--t-h2)", lineHeight: 0.96 }}
                 >
                   {m.value}
                 </div>
-                <p className="mt-1.5 text-[14px] leading-[1.4] text-[#86868B]">
+                <p className="mt-1.5 text-[14px] leading-[1.4] text-[#737373]">
                   {m.label}
                 </p>
               </div>
@@ -220,12 +220,12 @@ export function Act2Lifecycle() {
                   data-stage-copy
                   className="flex items-center gap-3 text-[13px] font-medium uppercase tracking-[0.06em] opacity-0"
                 >
-                  <span className="tnum text-[#8FE33C]">{stage.step}</span>
-                  <span className="text-[#86868B]">{stage.eyebrow}</span>
+                  <span className="tnum text-[#FFFFFF]">{stage.step}</span>
+                  <span className="text-[#737373]">{stage.eyebrow}</span>
                 </div>
 
                 <h3
-                  className="mt-3 font-semibold tracking-[-0.035em] text-[#F5F5F7]"
+                  className="mt-3 font-semibold tracking-[-0.035em] text-[#FFFFFF]"
                   style={{
                     fontSize: "var(--t-h2)",
                     lineHeight: 0.98,
@@ -241,7 +241,7 @@ export function Act2Lifecycle() {
 
                 <p
                   data-stage-copy
-                  className="mt-4 max-w-[42ch] text-[16px] leading-[1.55] text-[#A3AAA7] opacity-0 sm:text-[17px]"
+                  className="mt-4 max-w-[42ch] text-[16px] leading-[1.55] text-[#A3A3A3] opacity-0 sm:text-[17px]"
                 >
                   {stage.summary}
                 </p>
@@ -253,7 +253,7 @@ export function Act2Lifecycle() {
                   {stage.deliverables.map((item) => (
                     <span
                       key={item}
-                      className="rounded-[2px] bg-[#161817]/90 px-3 py-1.5 text-[13px] font-medium text-[#F5F5F7]/85"
+                      className="rounded-[2px] border border-[#FFFFFF]/12 bg-[#161616] px-3 py-1.5 text-[13px] font-medium text-[#FFFFFF]/85"
                     >
                       {item}
                     </span>
@@ -262,7 +262,7 @@ export function Act2Lifecycle() {
 
                 <p
                   data-stage-copy
-                  className="mt-5 text-[13px] text-[#5E6462] opacity-0"
+                  className="mt-5 text-[13px] text-[#737373] opacity-0"
                 >
                   {stage.caption}
                 </p>
@@ -279,9 +279,9 @@ export function Act2Lifecycle() {
       >
         <div className="col-span-full space-y-3">
           <RegistrationRow count={4} />
-          <div className="flex items-center justify-between text-[13px] font-medium text-[#86868B]">
-            <span className="text-[#8FE33C]">02  End of experience</span>
-            <span className="uppercase tracking-[0.04em] text-[#F5F5F7]/75">
+          <div className="flex items-center justify-between text-[13px] font-medium text-[#737373]">
+            <span className="text-[#FFFFFF]">02  End of experience</span>
+            <span className="uppercase tracking-[0.04em] text-[#A3A3A3]">
               Next · Selected projects
             </span>
             <span>Hyderabad, India</span>

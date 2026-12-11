@@ -163,7 +163,7 @@ export function MagneticCursor({
       <div
         ref={dotRef}
         className={`fixed left-0 top-0 h-2 w-2 rounded-full opacity-0 transition-[opacity,background-color] duration-300 will-change-transform ${
-          isPaper ? "bg-[#2DA308]" : "bg-[#8FE33C]"
+          isPaper ? "bg-[#0A0A0A]" : "bg-[#FFFFFF]"
         }`}
       />
       <div
@@ -175,7 +175,7 @@ export function MagneticCursor({
       <div
         ref={pulseRef}
         className={`fixed left-0 top-0 h-14 w-14 rounded-full border opacity-0 transition-colors duration-300 will-change-transform ${
-          isPaper ? "border-[#2DA308]" : "border-[#8FE33C]"
+          isPaper ? "border-[#0A0A0A]" : "border-[#FFFFFF]"
         }`}
       />
     </div>

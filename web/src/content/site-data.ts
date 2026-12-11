@@ -61,8 +61,6 @@ export const HERO_DATA = {
     "Software engineer, builder, and tech lead crafting full-stack architectures, applied AI/ML pipelines, and real-time WebGL experiences.",
   primaryCta: "Get in touch",
   secondaryCta: "Scroll to explore",
-  videoSrc: "/media/hero-draft.mp4",
-  posterSrc: "/media/img/hero-poster.webp",
 } as const;
 
 /* Act 2 · Experience & Engineering Craft */
@@ -233,46 +231,9 @@ export const PROJECTS_SHOWCASE = {
   ],
 } as const;
 
-/* Act 4 · Systems Depth (Silicon to Full Stack scroll cinema) */
-export const ACT4_DEPTH = {
-  eyebrow: "03  Systems depth",
-  headlineLines: ["From silicon", "to full stack."],
-  summary:
-    "Every product begins at the hardware boundary—from 800 Hz Apple Silicon IMU registers and deterministic ML kernels to 120 FPS shaders and globally cached web platforms.",
-  controlCue: "Scroll faster to accelerate · Scroll up to reverse",
-  videoSrc: "/media/act4-rev.mp4",
-  posterSrc: "/media/img/act4-chip-poster.webp",
-  chapters: [
-    {
-      index: "01",
-      title: "Hardware & Kernel",
-      caption: "AppleSPUHIDDevice 800 Hz IMU telemetry and transient signal filtering.",
-      start: 0.0,
-    },
-    {
-      index: "02",
-      title: "Inference & Kinetics",
-      caption: "Vectorized O(n) optimization and XGBoost degradation forecasting.",
-      start: 0.24,
-    },
-    {
-      index: "03",
-      title: "Real-Time Graphics",
-      caption: "60+ FPS WebGL twins, Navier-Stokes shaders, and 120 FPS canvas streams.",
-      start: 0.48,
-    },
-    {
-      index: "04",
-      title: "Production Systems",
-      caption: "Sub-5ms cached platforms, cryptographic sessions, and cloud delivery.",
-      start: 0.74,
-    },
-  ] satisfies Act4Chapter[],
-} as const;
-
-/* Act 5 · Core Stack & Engineering Capabilities (3 kinetic horizontal strips) */
+/* Act 4 · Core Stack & Engineering Capabilities (3 kinetic horizontal strips) */
 export const PARTNERS_DATA = {
-  eyebrow: "04  Stack & capabilities",
+  eyebrow: "03  Stack & capabilities",
   headlineLines: ["Tools chosen for", "speed and precision."],
   lead: "A focused engineering toolkit spanning modern TypeScript & React architectures, WebGL shaders, Python ML pipelines, and low-level systems programming.",
   strips: [
