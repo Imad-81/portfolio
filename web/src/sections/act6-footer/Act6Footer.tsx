@@ -230,6 +230,7 @@ export function Act6Footer() {
 
         {/* Column 3: Simple Contact Form */}
         <div
+          id="footer-contact-form"
           data-act6-stagger
           className="col-span-4 rounded-[12px] border border-[#0A0A0A]/12 bg-[#0A0A0A]/[0.025] p-5 opacity-0 sm:col-span-6 sm:p-6 lg:col-span-6"
         >

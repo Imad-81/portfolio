@@ -78,12 +78,17 @@ const JELLY_CARD_FRAG = /* glsl */ `
     vec2 baseUv = coverUv(vUv, uPlaneSize, uTexSize);
     vec3 col = texture2D(uMap, clamp(baseUv, 0.001, 0.999)).rgb;
 
-    float botGrad = smoothstep(0.30, 0.0, vUv.y) * 0.28;
+    float botGrad = smoothstep(0.28, 0.0, vUv.y) * 0.06;
     col *= (1.0 - botGrad);
 
     vec2 pxPos = (vUv - 0.5) * uPlaneSize;
     float dist = sdRoundBox(pxPos, uPlaneSize * 0.5, uRadiusPx);
     float cornerAlpha = 1.0 - smoothstep(-1.2, 1.2, dist);
+
+    // Crisp 1px luminous hairline rim + subtle top sheen so card edges clearly separate from #000000
+    float rim = smoothstep(-2.2, -0.8, dist) * (1.0 - smoothstep(-0.8, 0.4, dist));
+    float topSheen = smoothstep(0.55, 1.0, vUv.y) * 0.08;
+    col = mix(col, vec3(1.0), rim * (0.18 + topSheen));
 
     float finalAlpha = cornerAlpha * uAlpha;
     if (finalAlpha < 0.005) discard;

@@ -2,12 +2,12 @@
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useShell } from "@/src/components/shell/ClientShell";
 import { RegistrationRow } from "@/src/components/shell/RegistrationRow";
-import { HERO_DATA } from "@/src/content/site-data";
+import { HERO_DATA, PORTFOLIO_INFO } from "@/src/content/site-data";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,7 +16,7 @@ const HeroFluidCanvas = dynamic(() => import("./HeroFluidCanvas"), {
 });
 
 export function Act1Hero() {
-  const { openContact, scrollToTarget, preloaderComplete, lenisVelocityRef } = useShell();
+  const { scrollToTarget, preloaderComplete, lenisVelocityRef } = useShell();
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const scrollProgressRef = useRef(0);
@@ -126,6 +126,13 @@ export function Act1Hero() {
     return () => ctx.revert();
   }, [lenisVelocityRef]);
 
+  const scrollToContactForm = () => {
+    scrollToTarget("#footer-contact-form");
+    window.setTimeout(() => {
+      document.getElementById("footer-name")?.focus({ preventScroll: true });
+    }, 1100);
+  };
+
   const scrollPastHero = () => {
     scrollToTarget("#act2-lifecycle");
   };
@@ -166,7 +173,7 @@ export function Act1Hero() {
             className="col-span-full mx-auto flex max-w-[74rem] flex-col items-center text-center"
           >
             <h1
-              className="font-semibold tracking-[-0.035em] text-[#0A0A0A]"
+              className="font-semibold tracking-[-0.04em] text-[#0A0A0A]"
               style={{
                 fontSize: "var(--t-hero)",
                 lineHeight: 0.96,
@@ -174,19 +181,29 @@ export function Act1Hero() {
             >
               <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
                 <span data-hero-line className="block will-change-transform">
-                  Engineering
-                </span>
-              </span>
-              <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
-                <span data-hero-line className="block will-change-transform">
-                  systems you can feel.
+                  {PORTFOLIO_INFO.fullName}
                 </span>
               </span>
             </h1>
 
             <p
               data-hero-stagger
-              className="mx-auto mt-5 max-w-[46ch] text-[15px] leading-[1.55] text-[#525252] opacity-0 sm:mt-6 sm:text-[18px]"
+              className="mt-4 text-[12px] font-medium uppercase tracking-[0.24em] text-[#737373] opacity-0 sm:mt-5 sm:text-[13px]"
+            >
+              {PORTFOLIO_INFO.roles.join(" · ")}
+            </p>
+
+            <p
+              data-hero-stagger
+              className="mt-3 font-medium tracking-[-0.025em] text-[#0A0A0A] opacity-0 sm:mt-4"
+              style={{ fontSize: "var(--t-lead)", lineHeight: 1.25 }}
+            >
+              {HERO_DATA.headline}
+            </p>
+
+            <p
+              data-hero-stagger
+              className="mx-auto mt-3 max-w-[48ch] text-[15px] leading-[1.55] text-[#525252] opacity-0 sm:mt-4 sm:text-[17px]"
             >
               {HERO_DATA.support}
             </p>
@@ -198,11 +215,11 @@ export function Act1Hero() {
               <button
                 type="button"
                 data-magnetic
-                onClick={openContact}
+                onClick={scrollToContactForm}
                 className="ss-btn ss-btn--dark"
               >
                 <span className="ss-btn__dot" />
-                <span className="ss-btn__label">{HERO_DATA.primaryCta}</span>
+                <span className="ss-btn__label">Contact form</span>
                 <ArrowRight className="ss-btn__arrow h-4 w-4" />
               </button>
 
@@ -216,6 +233,32 @@ export function Act1Hero() {
                 <ArrowDown className="h-4 w-4 text-[#0A0A0A] transition-[transform,color] duration-200 group-hover:translate-y-0.5 group-hover:text-[#FFFFFF] group-focus-visible:translate-y-0.5 group-focus-visible:text-[#FFFFFF]" />
               </button>
             </div>
+
+            <nav
+              data-hero-stagger
+              aria-label="Profile and resume links"
+              className="mt-6 flex flex-wrap items-center justify-center gap-7 opacity-0 sm:gap-10"
+            >
+              {[
+                { label: "LinkedIn", href: PORTFOLIO_INFO.links.linkedin },
+                { label: "GitHub", href: PORTFOLIO_INFO.links.github },
+                { label: "Resume", href: PORTFOLIO_INFO.links.resume },
+              ].map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-1.5 py-1 text-[13px] font-medium uppercase tracking-[0.14em] text-[#0A0A0A] transition-colors hover:text-[#525252]"
+                >
+                  <span className="relative">
+                    {item.label}
+                    <span className="absolute -bottom-0.5 left-0 h-[1px] w-0 bg-[#0A0A0A] transition-[width] duration-200 group-hover:w-full" />
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </a>
+              ))}
+            </nav>
           </div>
         </div>
 

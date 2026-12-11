@@ -69,7 +69,7 @@ export const COMPANY_LIFECYCLE = {
   headlineLines: ["Leading teams and", "shipping real systems."],
   lead: "From directing campus engineering organizations to building applied AI/ML pipelines, sub-5ms web platforms, and low-level macOS utilities in Hyderabad.",
   metrics: [
-    { value: "03", label: "Engineering & tech leadership roles" },
+    { value: "04", label: "Engineering & tech leadership roles" },
     { value: "05", label: "Production systems & architectures shipped" },
     { value: "120 FPS", label: "Custom binary-streamed canvas rendering" },
     { value: "<2 ms", label: "Vectorized ML dosing optimization" },
@@ -77,6 +77,22 @@ export const COMPANY_LIFECYCLE = {
   stages: [
     {
       step: "01",
+      title: "Woxsen Japan Center",
+      eyebrow: "Tech Lead · June 2026 — Present",
+      summary:
+        "Leading technical architecture and full-stack engineering for the official bilingual web platform, sub-5ms in-memory CMS, and digital operations.",
+      deliverables: [
+        "Technical leadership",
+        "Sub-5ms caching architecture",
+        "Bilingual CMS & auth",
+        "Cloudflare R2 & Neon",
+      ],
+      image: "/media/experience/woxsen-japan-center.webp",
+      caption: "Hyderabad · Tech Lead & Platform Architecture",
+      side: "left",
+    },
+    {
+      step: "02",
       title: "E-Cell",
       eyebrow: "Head of Tech · May 2026 — Present",
       summary:
@@ -87,12 +103,12 @@ export const COMPANY_LIFECYCLE = {
         "High-reliability web infra",
         "Team mentoring",
       ],
-      image: "/media/img/about-company.webp",
+      image: "/media/experience/e-cell.webp",
       caption: "Campus · Technical Leadership & Platform Architecture",
-      side: "left",
+      side: "right",
     },
     {
-      step: "02",
+      step: "03",
       title: "AIRC Woxsen",
       eyebrow: "AI/ML & Full Stack Intern · May 2026 — Present",
       summary:
@@ -103,12 +119,12 @@ export const COMPANY_LIFECYCLE = {
         "Full-stack APIs",
         "Inference optimization",
       ],
-      image: "/media/work/plc-panel.webp",
+      image: "/media/experience/airc-woxsen.webp",
       caption: "Hyderabad · Applied AI/ML & Full-Stack Engineering",
-      side: "right",
+      side: "left",
     },
     {
-      step: "03",
+      step: "04",
       title: "Student Council",
       eyebrow: "Co-Tech Lead · Jan 2026 — Mar 2026",
       summary:
@@ -119,9 +135,9 @@ export const COMPANY_LIFECYCLE = {
         "Event software ops",
         "Workflow modernization",
       ],
-      image: "/media/work/vfd-panel.webp",
+      image: "/media/experience/student-council.webp",
       caption: "Campus · Software Operations & Event Systems",
-      side: "left",
+      side: "right",
     },
   ] satisfies ExperienceStage[],
 } as const;

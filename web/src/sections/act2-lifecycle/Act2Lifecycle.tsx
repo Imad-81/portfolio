@@ -189,7 +189,7 @@ export function Act2Lifecycle() {
               className="ss-grid items-center gap-y-8"
             >
               <div
-                className={`col-span-4 sm:col-span-6 lg:col-span-7 ${
+                className={`col-span-4 sm:col-span-6 lg:col-span-6 ${
                   isLeft ? "lg:order-1" : "lg:order-2"
                 }`}
               >
@@ -197,7 +197,11 @@ export function Act2Lifecycle() {
                   ref={(node) => {
                     slotRefs.current[idx] = node;
                   }}
-                  className="relative aspect-[16/10] w-full overflow-hidden rounded-[22px]"
+                  className={`relative aspect-[16/10] w-full overflow-hidden rounded-[22px] ${
+                    jellyReady
+                      ? ""
+                      : "border border-[#FFFFFF]/16 bg-[#161616]"
+                  }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -212,8 +216,8 @@ export function Act2Lifecycle() {
               </div>
 
               <div
-                className={`relative z-[20] col-span-4 sm:col-span-6 lg:col-span-5 ${
-                  isLeft ? "lg:order-2 lg:pl-10" : "lg:order-1 lg:pr-10"
+                className={`relative z-[20] col-span-4 sm:col-span-6 lg:col-span-6 ${
+                  isLeft ? "lg:order-2 lg:pl-12" : "lg:order-1 lg:pr-12"
                 }`}
               >
                 <div

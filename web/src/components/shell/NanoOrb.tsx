@@ -174,14 +174,21 @@ export function NanoOrb() {
 
       swirlTime += prefersReduced ? 0 : rawDt * (0.75 + Math.min(1.8, Math.abs(smoothScrollVel) * 0.045));
 
-      // Section awareness: tighten weave inside Act 3 gallery, duck during Act 4 full-screen video.
-      let projectsFactor = 0;
+      // Section awareness: tighten horizontal weave inside Act 2 experience cards & Act 3 gallery.
+      let narrowFactor = 0;
+      const centerView = H * 0.5;
+      const act2 = document.getElementById("act2-lifecycle");
       const act3 = document.getElementById("act3-projects");
+      if (act2) {
+        const r2 = act2.getBoundingClientRect();
+        if (r2.top < centerView && r2.bottom > centerView) {
+          narrowFactor = 1;
+        }
+      }
       if (act3) {
         const r3 = act3.getBoundingClientRect();
-        const centerView = H * 0.5;
         if (r3.top < centerView && r3.bottom > centerView) {
-          projectsFactor = 1;
+          narrowFactor = 1;
         }
       }
 
@@ -199,7 +206,7 @@ export function NanoOrb() {
       // Center-anchored dynamic weave inside viewport.
       const defaultWeave = Math.min(W * 0.14, 185);
       const narrowWeave = Math.min(W * 0.04, 52);
-      const weaveAmp = defaultWeave + (narrowWeave - defaultWeave) * projectsFactor;
+      const weaveAmp = defaultWeave + (narrowWeave - defaultWeave) * narrowFactor;
 
       const targetX =
         W * 0.5 + Math.sin(sy * 0.0022 + swirlTime * 0.55) * weaveAmp;
