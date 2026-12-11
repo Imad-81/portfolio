@@ -29,8 +29,8 @@ export default function Hero() {
     if (!headingEl) return;
 
     const isMobile = window.innerWidth < 768;
-    const xTarget = isMobile ? 20 : 32;
-    const yTarget = isMobile ? 20 : 28;
+    const xTarget = isMobile ? 24 : 36;
+    const yTarget = isMobile ? 24 : 32;
 
     // Anchor precisely to the placeholder in the document flow
     const pRect = placeholderRef.current.getBoundingClientRect();
@@ -40,9 +40,9 @@ export default function Hero() {
 
     // Read the actual font-size from the h1 heading
     const computedFontSize = parseFloat(window.getComputedStyle(headingEl).fontSize) || 120;
-    // Compact persistent corner wordmark: 13px on mobile, 15px on desktop
-    const targetFontSize = isMobile ? 13 : 15;
-    const scaleTarget = Math.max(Math.min(targetFontSize / computedFontSize, 0.2), 0.04);
+    // Prominent, bold brand wordmark: 22px on mobile, 28px on desktop
+    const targetFontSize = isMobile ? 22 : 28;
+    const scaleTarget = Math.max(Math.min(targetFontSize / computedFontSize, 0.45), 0.08);
 
     setCoords({
       xCenter,
@@ -70,13 +70,13 @@ export default function Hero() {
       const scrollY = window.scrollY;
       const windowH = window.innerHeight;
       // Natural transition distance seamlessly handing off to the next section
-      const heroDistance = windowH * 0.75;
+      const heroDistance = windowH * 0.8;
 
       // Continuous normalized progress [0, 1]
       const progress = Math.min(Math.max(scrollY / heroDistance, 0), 1);
 
-      // Smooth cubic bezier easing
-      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      // Hermite smoothstep for zero-jerk acceleration and soft arrival
+      const ease = (t: number) => t * t * (3 - 2 * t);
       const easedProgress = ease(progress);
 
       // Interpolated position and scale
