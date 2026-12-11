@@ -1,29 +1,30 @@
 "use client";
 
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useShell } from "@/src/components/shell/ClientShell";
 import { RegistrationRow } from "@/src/components/shell/RegistrationRow";
 import { HERO_DATA, PORTFOLIO_INFO } from "@/src/content/site-data";
-
-gsap.registerPlugin(ScrollTrigger);
+import { usePerfTier } from "@/src/lib/perf-tier";
 
 const HeroFluidCanvas = dynamic(() => import("./HeroFluidCanvas"), {
   ssr: false,
 });
 
 export function Act1Hero() {
-  const { scrollToTarget, preloaderComplete, lenisVelocityRef } = useShell();
+  const { scrollToTarget, preloaderComplete, lenisScrollRef, lenisVelocityRef } = useShell();
+  const perf = usePerfTier();
+  const showWebgl = perf.ready && !perf.isMobile && perf.tier !== "low";
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const paperRef = useRef<HTMLDivElement | null>(null);
+  const copyRef = useRef<HTMLDivElement | null>(null);
+  const exitCueRef = useRef<HTMLDivElement | null>(null);
   const scrollProgressRef = useRef(0);
   const scrollVelocityRef = useRef(0);
   const fluidReadyRef = useRef(false);
-  const roundedRef = useRef(false);
 
   const [fluidReady, setFluidReady] = useState(false);
   const [heroActive, setHeroActive] = useState(true);
@@ -84,71 +85,143 @@ export function Act1Hero() {
     return () => ctx.revert();
   }, [preloaderComplete]);
 
-  // GSAP scroll-scrubbed exit choreography across 185svh runway
+  // Smooth 60/120fps interpolated scroll driver for Hero detach-and-shrink + exit cue.
+  // Sleeps when settled or offscreen and uses cached bounds so scroll frames stay jitter-free.
   useEffect(() => {
-    if (!sectionRef.current) return;
+    const el = sectionRef.current;
+    if (!el) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: true,
-        onUpdate: (self) => {
-          const p = self.progress;
-          scrollProgressRef.current = p;
-          scrollVelocityRef.current = lenisVelocityRef.current || self.getVelocity() * 0.04;
+    let cachedTop = 0;
+    let cachedRange = 1;
+    let smoothP = 0;
+    let lastSy = lenisScrollRef.current ?? window.scrollY ?? 0;
+    let raf = 0;
+    let lastTime = performance.now();
+    let inView = true;
 
-          // Pure GPU compositor detach-and-shrink for mobile / low-tier where WebGL fluid canvas is skipped.
-          const paperEl = paperRef.current;
-          if (!fluidReadyRef.current && paperEl) {
-            const tInset = Math.max(0, Math.min(1, (p - 0.06) / 0.86));
-            const smoothInset = tInset * tInset * (3 - 2 * tInset) * 0.15;
-            const scale = 1 - smoothInset;
-            const shiftPct = -smoothInset * 7;
-            paperEl.style.transform = `translate3d(0, ${shiftPct.toFixed(3)}%, 0) scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
+    const measure = () => {
+      const sy = window.scrollY || 0;
+      const viewH = window.innerHeight || 900;
+      cachedTop = el.getBoundingClientRect().top + sy;
+      cachedRange = Math.max(1, el.offsetHeight - viewH);
+    };
+    measure();
 
-            const shouldRound = p > 0.04;
-            if (shouldRound !== roundedRef.current) {
-              roundedRef.current = shouldRound;
-              paperEl.style.borderRadius = shouldRound ? "26px" : "0px";
-            }
-          }
-        },
-      });
+    const applyProgress = (p: number) => {
+      scrollProgressRef.current = p;
 
-      gsap.to("[data-hero-copy]", {
-        y: reduced ? 0 : -72,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "50% top",
-          scrub: true,
-        },
-      });
+      const paperEl = paperRef.current;
+      if (!fluidReadyRef.current && paperEl) {
+        const tInset = Math.max(0, Math.min(1, (p - 0.02) / 0.86));
+        const eased = 1 - (1 - tInset) * (1 - tInset);
+        const scale = reduced ? 1 : 1.09 - eased * (1.09 - 0.85);
+        const shiftPct = reduced ? 0 : -eased * 1.15;
+        paperEl.style.transform = `translate3d(0, ${shiftPct.toFixed(3)}%, 0) scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
+      }
 
-      gsap.fromTo(
-        "[data-hero-exit-cue]",
-        { y: reduced ? 0 : 16, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "70% bottom",
-            end: "95% bottom",
-            scrub: true,
-          },
+      const copyEl = copyRef.current;
+      if (copyEl) {
+        const tCopy = Math.max(0, Math.min(1, p / 0.52));
+        copyEl.style.opacity = (1 - tCopy).toFixed(3);
+        if (!reduced) {
+          copyEl.style.transform =
+            tCopy > 0.001 ? `translate3d(0, ${(-72 * tCopy).toFixed(2)}px, 0)` : "";
         }
-      );
-    }, sectionRef);
+      }
 
-    return () => ctx.revert();
-  }, [lenisVelocityRef]);
+      const cueEl = exitCueRef.current;
+      if (cueEl) {
+        const tCue = Math.max(0, Math.min(1, (p - 0.62) / 0.3));
+        cueEl.style.opacity = tCue.toFixed(3);
+        if (!reduced) {
+          cueEl.style.transform = `translate3d(0, ${(14 * (1 - tCue)).toFixed(2)}px, 0)`;
+        }
+      }
+    };
+
+    const initialTarget = Math.max(
+      0,
+      Math.min(1, ((lenisScrollRef.current ?? window.scrollY ?? 0) - cachedTop) / cachedRange)
+    );
+    smoothP = initialTarget;
+    applyProgress(smoothP);
+
+    const tick = (now: number) => {
+      raf = 0;
+      if (!inView) return;
+
+      const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const sy = lenisScrollRef.current ?? window.scrollY ?? 0;
+      const targetP = Math.max(0, Math.min(1, (sy - cachedTop) / cachedRange));
+
+      const vel =
+        Math.abs(lenisVelocityRef.current ?? 0) > 0.01
+          ? lenisVelocityRef.current
+          : ((sy - lastSy) / Math.max(0.008, dt)) * 0.04;
+      lastSy = sy;
+      scrollVelocityRef.current = vel;
+
+      const lerpAlpha = reduced ? 1 : 1 - Math.exp(-20 * dt);
+      smoothP += (targetP - smoothP) * lerpAlpha;
+
+      const diff = Math.abs(targetP - smoothP);
+      if (diff < 0.0004) {
+        smoothP = targetP;
+        applyProgress(smoothP);
+        if (Math.abs(vel) > 0.02) {
+          raf = requestAnimationFrame(tick);
+        }
+        return;
+      }
+
+      applyProgress(smoothP);
+      raf = requestAnimationFrame(tick);
+    };
+
+    const wake = () => {
+      if (!inView) return;
+      if (raf === 0) {
+        lastTime = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    let lastW = window.innerWidth;
+    const onResize = () => {
+      const nextW = window.innerWidth;
+      if (Math.abs(nextW - lastW) > 1) {
+        lastW = nextW;
+        measure();
+        wake();
+      }
+    };
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) wake();
+      },
+      { rootMargin: "15% 0px" }
+    );
+    obs.observe(el);
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+
+    return () => {
+      if (raf !== 0) cancelAnimationFrame(raf);
+      obs.disconnect();
+      ro.disconnect();
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [lenisScrollRef, lenisVelocityRef]);
 
   const scrollToContactForm = () => {
     scrollToTarget("#footer-contact-form");
@@ -167,35 +240,39 @@ export function Act1Hero() {
       ref={sectionRef}
       data-scroll-checkpoint="start"
       aria-label="Hero — Shaik Imaduddin Portfolio"
-      className="relative h-[185svh] w-full bg-transparent"
+      className="relative h-[155svh] w-full bg-transparent lg:h-[185svh]"
     >
       <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pb-4 pt-20 sm:pb-6 sm:pt-24">
-        {/* Static white/paper gradient layer (also drives pure-GPU mobile exit transition) */}
+        {/* GPU-composited shrinking Hero paper card (zero border-radius repaint via 1.09->0.85 scale) */}
         <div
           ref={paperRef}
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-[1] will-change-transform transition-[opacity,border-radius] duration-300 ${
+          className={`pointer-events-none absolute inset-0 z-[1] rounded-[18px] transition-opacity duration-300 will-change-transform ${
             fluidReady ? "opacity-0" : "opacity-100"
           }`}
           style={{
             background:
               "radial-gradient(ellipse 68% 54% at 50% 50%, #FFFFFF 0%, #F4F4F4 100%)",
+            transform: "translate3d(0, 0%, 0) scale3d(1.09, 1.09, 1)",
           }}
         />
 
-        {/* Detaching rounded WebGL Hero Monochrome Field */}
-        <HeroFluidCanvas
-          active={heroActive}
-          scrollProgressRef={scrollProgressRef}
-          scrollVelocityRef={scrollVelocityRef}
-          onReady={() => setFluidReady(true)}
-        />
+        {/* Detaching rounded WebGL Hero Monochrome Field (desktop mid/high only) */}
+        {showWebgl && (
+          <HeroFluidCanvas
+            active={heroActive}
+            scrollProgressRef={scrollProgressRef}
+            scrollVelocityRef={scrollVelocityRef}
+            onReady={() => setFluidReady(true)}
+          />
+        )}
 
         {/* Centered Foreground Kinetic Typography & Controls */}
         <div className="ss-grid relative z-10 flex-1 items-center">
           <div
+            ref={copyRef}
             data-hero-copy
-            className="col-span-full mx-auto flex max-w-[74rem] flex-col items-center text-center"
+            className="col-span-full mx-auto flex max-w-[74rem] flex-col items-center text-center will-change-transform"
           >
             <h1
               className="font-semibold tracking-[-0.04em] text-[#0A0A0A]"
@@ -288,12 +365,13 @@ export function Act1Hero() {
           </div>
         </div>
 
-        {/* Bottom Registration Row & Scroll-Scrubbed Act 1 Exit Transition Cue */}
+        {/* Bottom Registration Row & Act 1 Exit Transition Cue */}
         <div className="ss-grid relative z-10 w-full">
           <div className="col-span-full flex flex-col gap-2">
             <div
+              ref={exitCueRef}
               data-hero-exit-cue
-              className="tnum flex items-center justify-between gap-4 text-[13px] font-medium opacity-0"
+              className="tnum flex items-center justify-between gap-4 text-[13px] font-medium opacity-0 will-change-transform"
             >
               <span className="text-[#FFFFFF]">01 · Handing off</span>
               <span className="tracking-[0.04em] uppercase text-[#D4D4D4]">

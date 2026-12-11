@@ -104,7 +104,35 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isTouchOrNarrow =
+      window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 1024;
     lenisScrollRef.current = window.scrollY;
+
+    let lastW = window.innerWidth;
+    let refreshTimer = 0;
+    const onResize = () => {
+      const nextW = window.innerWidth;
+      if (nextW === lastW) return;
+      lastW = nextW;
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+
+    // On mobile/tablet touch devices, let the browser's native compositor momentum handle
+    // scrolling at full 60/120fps without a continuous Lenis ticker loop on the main thread.
+    if (isTouchOrNarrow) {
+      const onNativeScroll = () => {
+        lenisScrollRef.current = window.scrollY;
+      };
+      window.addEventListener("scroll", onNativeScroll, { passive: true });
+      return () => {
+        window.clearTimeout(refreshTimer);
+        window.removeEventListener("resize", onResize);
+        window.removeEventListener("scroll", onNativeScroll);
+      };
+    }
+
     const lenis = new Lenis({
       lerp: reduced ? 1 : 0.12,
       smoothWheel: !reduced,
@@ -137,23 +165,13 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
     gsap.ticker.add(onTicker);
     gsap.ticker.lagSmoothing(0);
 
-    let lastW = window.innerWidth;
-    let refreshTimer = 0;
-    const onResize = () => {
-      const nextW = window.innerWidth;
-      if (nextW === lastW) return;
-      lastW = nextW;
-      window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
-    };
-    window.addEventListener("resize", onResize, { passive: true });
-
     return () => {
       window.clearTimeout(refreshTimer);
       window.removeEventListener("resize", onResize);
       gsap.ticker.remove(onTicker);
       checkpointCtrl.destroy();
       checkpointCtrlRef.current = null;
+      lenisRef.current = null;
       lenis.destroy();
     };
   }, []);

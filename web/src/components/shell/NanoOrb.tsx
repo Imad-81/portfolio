@@ -34,9 +34,25 @@ export function NanoOrb() {
     if (!ctx) return;
 
     const isLite = perf.isMobile || perf.tier === "mid";
-    const particleCount = isLite ? 500 : 1100;
+    const particleCount = isLite ? 240 : 1050;
     const maxDpr = perf.dpr;
     const prefersReduced = perf.reducedMotion;
+
+    // Pre-bake inner radial glow once onto a tiny offscreen sprite to avoid per-frame gradient allocation.
+    const glowSize = 128;
+    const glowCanvas = document.createElement("canvas");
+    glowCanvas.width = glowSize;
+    glowCanvas.height = glowSize;
+    const glowCtx = glowCanvas.getContext("2d");
+    if (glowCtx) {
+      const half = glowSize * 0.5;
+      const g = glowCtx.createRadialGradient(half, half, 0, half, half, half);
+      g.addColorStop(0, "rgba(225,225,225,0.38)");
+      g.addColorStop(0.55, "rgba(200,200,200,0.14)");
+      g.addColorStop(1, "rgba(200,200,200,0)");
+      glowCtx.fillStyle = g;
+      glowCtx.fillRect(0, 0, glowSize, glowSize);
+    }
 
     let W = window.innerWidth || 1440;
     let H = window.innerHeight || 900;
@@ -230,12 +246,12 @@ export function NanoOrb() {
       currentVisibility += (targetVis - currentVisibility) * clamp(rawDt * 9, 0.05, 1);
 
       // Skip simulation & draw when hidden behind preloader or completely covered by opaque white sections.
-      const occludedByHero = bounds.act1Bottom > 0 && bounds.act1Bottom - sy > H * 1.05;
+      const occludedByHero = bounds.act1Bottom > 0 && bounds.act1Bottom - sy > H + 24;
       const occludedByProjects =
         bounds.act3Bottom > bounds.act3Top &&
-        bounds.act3Top - sy < -H * 0.25 &&
-        bounds.act3Bottom - sy > H * 1.25;
-      const occludedByFooter = bounds.act6Top > 0 && bounds.act6Top - sy < -H * 0.25;
+        bounds.act3Top - sy <= 0 &&
+        bounds.act3Bottom - sy >= H;
+      const occludedByFooter = bounds.act6Top > 0 && bounds.act6Top - sy <= 0;
 
       if (currentVisibility < 0.015 || occludedByHero || occludedByProjects || occludedByFooter) {
         if (!wasCleared) {
@@ -409,17 +425,17 @@ export function NanoOrb() {
 
       ctx.clearRect(0, 0, W, H);
 
-      // Semi-solid inner core radial glow so center reads tactile and solid rather than hollow mesh.
-      const coreGrad = ctx.createRadialGradient(orbX, orbY, 0, orbX, orbY, R * 0.92);
-      const centerAlpha = 0.38 * currentVisibility;
-      const midAlpha = 0.14 * currentVisibility;
-      coreGrad.addColorStop(0, `rgba(225,225,225,${centerAlpha.toFixed(3)})`);
-      coreGrad.addColorStop(0.55, `rgba(200,200,200,${midAlpha.toFixed(3)})`);
-      coreGrad.addColorStop(1, "rgba(200,200,200,0)");
-      ctx.fillStyle = coreGrad;
-      ctx.beginPath();
-      ctx.arc(orbX, orbY, R * 0.92, 0, Math.PI * 2);
-      ctx.fill();
+      // Stamp pre-baked inner core radial glow with alpha modulation.
+      const glowRadius = R * 0.92;
+      ctx.globalAlpha = currentVisibility;
+      ctx.drawImage(
+        glowCanvas,
+        orbX - glowRadius,
+        orbY - glowRadius,
+        glowRadius * 2,
+        glowRadius * 2
+      );
+      ctx.globalAlpha = 1;
 
       // Render velocity-aligned trailing micro-streaks behind fast particles.
       ctx.lineCap = "round";
@@ -457,7 +473,7 @@ export function NanoOrb() {
             const i = dList[k];
             const rad = sizeArr[i];
             const diam = rad * 2;
-            ctx.fillRect(px[i] - rad, py[i] - rad, diam, diam);
+            ctx.fillRect((px[i] - rad) | 0, (py[i] - rad) | 0, diam, diam);
           }
         } else {
           ctx.beginPath();

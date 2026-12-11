@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   crescent1,
   crescent2,
@@ -24,6 +24,69 @@ export function CornerHud({
   scrollToTarget: (selector: string) => void;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const mobileOpenRef = useRef(mobileOpen);
+  const hiddenRef = useRef(hidden);
+
+  useEffect(() => {
+    mobileOpenRef.current = mobileOpen;
+    if (mobileOpen && hiddenRef.current) {
+      hiddenRef.current = false;
+      setHidden(false);
+    }
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY || 0);
+    let upAccum = 0;
+    let downAccum = 0;
+    let raf = 0;
+
+    const updateFromScroll = () => {
+      raf = 0;
+      const y = Math.max(0, window.scrollY || 0);
+      const dy = y - lastY;
+      lastY = y;
+
+      if (mobileOpenRef.current || y < 64) {
+        upAccum = 0;
+        downAccum = 0;
+        if (hiddenRef.current) {
+          hiddenRef.current = false;
+          setHidden(false);
+        }
+        return;
+      }
+
+      if (dy > 0) {
+        downAccum += dy;
+        upAccum = 0;
+        if (!hiddenRef.current && downAccum >= 14) {
+          hiddenRef.current = true;
+          setHidden(true);
+        }
+      } else if (dy < 0) {
+        upAccum += -dy;
+        downAccum = 0;
+        if (hiddenRef.current && upAccum >= 10) {
+          hiddenRef.current = false;
+          setHidden(false);
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (raf === 0) {
+        raf = requestAnimationFrame(updateFromScroll);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (raf !== 0) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -41,9 +104,18 @@ export function CornerHud({
     scrollToTarget(href);
   };
 
+  const isVisible = !hidden || mobileOpen;
+
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-[60] flex transform-gpu items-center justify-between px-6 py-5 sm:px-10 lg:px-14">
+      <header
+        className={`fixed inset-x-0 top-0 z-[60] flex transform-gpu items-center justify-between px-6 py-5 will-change-transform transition-[transform,opacity] duration-300 sm:px-10 lg:px-14 ${
+          isVisible
+            ? "translate-y-0 opacity-100 pointer-events-auto"
+            : "-translate-y-full opacity-0 pointer-events-none"
+        }`}
+        style={{ transitionTimingFunction: "var(--ease-out-expo)" }}
+      >
         {/* Left: Brand Mark + Wordmark */}
         <a
           href="#act1-hero"

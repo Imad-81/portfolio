@@ -89,8 +89,19 @@ export function Act6Footer() {
       id="act6-footer"
       ref={sectionRef}
       aria-label="Contact and portfolio footer"
-      className="relative flex min-h-[100dvh] flex-col justify-between bg-transparent pt-24 pb-6 [contain:layout_style_paint] sm:pt-28 sm:pb-8 lg:pt-24 lg:pb-8"
+      className="relative flex min-h-[100dvh] flex-col justify-between bg-[#FFFFFF] pt-24 pb-6 [contain:layout_style] sm:pt-28 sm:pb-8 lg:pt-24 lg:pb-8"
     >
+      {/* Top dynamic curved white paper wave locked natively in document flow */}
+      <div
+        aria-hidden="true"
+        data-arch="b6-top"
+        style={{ transformOrigin: "50% 100%", transform: "scale3d(1, 0.3, 1)" }}
+        className="pointer-events-none absolute inset-x-0 bottom-full -mb-px h-24 overflow-hidden will-change-transform sm:h-36"
+      >
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" className="h-full w-full">
+          <path fill="#FFFFFF" d="M 0 100 Q 500 -100 1000 100 L 1000 102 L 0 102 Z" />
+        </svg>
+      </div>
       {/* Top Monumental Call to Action + GitHub Contribution Graph */}
       <div className="ss-grid relative z-[20] items-start gap-y-8">
         <div className="col-span-4 sm:col-span-6 lg:col-span-6">
@@ -363,6 +374,12 @@ export function Act6Footer() {
           </div>
         </div>
       </div>
+
+      {/* Prevent mobile rubber-band overscroll from exposing black void below the footer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-full -mt-px h-[45vh] bg-[#FFFFFF]"
+      />
     </footer>
   );
 }

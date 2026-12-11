@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useShell } from "@/src/components/shell/ClientShell";
 import { RegistrationRow } from "@/src/components/shell/RegistrationRow";
 import { COMPANY_LIFECYCLE } from "@/src/content/site-data";
+import { usePerfTier } from "@/src/lib/perf-tier";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +17,8 @@ const Act2JellyCanvas = dynamic(() => import("./Act2JellyCanvas"), {
 
 export function Act2Lifecycle() {
   const { lenisVelocityRef, lenisScrollRef } = useShell();
+  const perf = usePerfTier();
+  const showWebgl = perf.ready && !perf.isMobile && perf.tier !== "low";
   const sectionRef = useRef<HTMLElement | null>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [jellyReady, setJellyReady] = useState(false);
@@ -109,13 +112,15 @@ export function Act2Lifecycle() {
       aria-label="Experience and engineering leadership"
       className="relative bg-transparent py-28 sm:py-36 lg:py-44"
     >
-      <Act2JellyCanvas
-        sectionRef={sectionRef}
-        slotRefs={slotRefs}
-        lenisVelocityRef={lenisVelocityRef}
-        lenisScrollRef={lenisScrollRef}
-        onReady={() => setJellyReady(true)}
-      />
+      {showWebgl && (
+        <Act2JellyCanvas
+          sectionRef={sectionRef}
+          slotRefs={slotRefs}
+          lenisVelocityRef={lenisVelocityRef}
+          lenisScrollRef={lenisScrollRef}
+          onReady={() => setJellyReady(true)}
+        />
+      )}
 
       {/* Company Overview Header */}
       <div

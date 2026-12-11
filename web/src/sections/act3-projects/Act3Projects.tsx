@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useShell } from "@/src/components/shell/ClientShell";
 import { RegistrationRow } from "@/src/components/shell/RegistrationRow";
 import { PROJECTS_SHOWCASE } from "@/src/content/site-data";
+import { usePerfTier } from "@/src/lib/perf-tier";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,6 +22,8 @@ const PAIRS = [0, 2, 4].map((startIdx) =>
 
 export function Act3Projects() {
   const { lenisVelocityRef, lenisScrollRef } = useShell();
+  const perf = usePerfTier();
+  const showWebgl = perf.ready && !perf.isMobile && perf.tier !== "low";
   const sectionRef = useRef<HTMLElement | null>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hoveredIndexRef = useRef<number | null>(null);
@@ -74,16 +77,30 @@ export function Act3Projects() {
       id="act3-projects"
       ref={sectionRef}
       aria-label="Selected engineering projects"
-      className="relative bg-transparent pt-36 pb-28 sm:pt-44 sm:pb-36 lg:pt-52 lg:pb-44"
+      className="relative bg-[#FFFFFF] pt-36 pb-28 sm:pt-44 sm:pb-36 lg:pt-52 lg:pb-44"
     >
-      <Act3DialJellyCanvas
-        sectionRef={sectionRef}
-        slotRefs={slotRefs}
-        hoveredIndexRef={hoveredIndexRef}
-        lenisVelocityRef={lenisVelocityRef}
-        lenisScrollRef={lenisScrollRef}
-        onReady={() => setJellyReady(true)}
-      />
+      {/* Top & bottom dynamic curved paper waves locked natively to document flow */}
+      <div
+        aria-hidden="true"
+        data-arch="b3-top"
+        style={{ transformOrigin: "50% 100%", transform: "scale3d(1, 0.3, 1)" }}
+        className="pointer-events-none absolute inset-x-0 bottom-full -mb-px h-24 overflow-hidden will-change-transform sm:h-36"
+      >
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" className="h-full w-full">
+          <path fill="#FFFFFF" d="M 0 100 Q 500 -100 1000 100 L 1000 102 L 0 102 Z" />
+        </svg>
+      </div>
+
+      {showWebgl && (
+        <Act3DialJellyCanvas
+          sectionRef={sectionRef}
+          slotRefs={slotRefs}
+          hoveredIndexRef={hoveredIndexRef}
+          lenisVelocityRef={lenisVelocityRef}
+          lenisScrollRef={lenisScrollRef}
+          onReady={() => setJellyReady(true)}
+        />
+      )}
 
       {/* Section Header */}
       <div data-act3-header className="ss-grid relative z-[20] gap-y-10 pb-20 sm:pb-28">
@@ -240,6 +257,17 @@ export function Act3Projects() {
             <span>github.com/Imad-81</span>
           </div>
         </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        data-arch="b3-bot"
+        style={{ transformOrigin: "50% 0%", transform: "scale3d(1, 0.3, 1)" }}
+        className="pointer-events-none absolute inset-x-0 top-full z-[5] -mt-px h-24 overflow-hidden will-change-transform sm:h-36"
+      >
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" className="h-full w-full">
+          <path fill="#FFFFFF" d="M 0 -2 L 1000 -2 L 1000 100 Q 500 -100 0 100 Z" />
+        </svg>
       </div>
     </section>
   );
