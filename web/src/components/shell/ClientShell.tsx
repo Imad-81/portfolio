@@ -3,7 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   createScrollCheckpointController,
   type ScrollCheckpointController,
@@ -16,9 +16,34 @@ import { MagneticCursor } from "./MagneticCursor";
 import { NanoOrb } from "./NanoOrb";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 // Flip to true to re-enable slow magnetic scroll checkpoints once layout development is done
 const ENABLE_SCROLL_CHECKPOINTS = false;
+
+function ShellChromeOverlay({
+  openContact,
+  scrollToTarget,
+}: {
+  openContact: () => void;
+  scrollToTarget: (selector: string) => void;
+}) {
+  const [polarity, setPolarity] = useState<"dark" | "paper">("paper");
+
+  return (
+    <>
+      <CornerHud
+        polarity={polarity}
+        onOpenContact={openContact}
+        scrollToTarget={scrollToTarget}
+      />
+
+      <MagneticCursor polarity={polarity} />
+
+      <BackdropPolarityLayer onPolarityChange={setPolarity} />
+    </>
+  );
+}
 
 interface ShellContextValue {
   openContact: () => void;
@@ -47,9 +72,11 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   const checkpointCtrlRef = useRef<ScrollCheckpointController | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [preloaderComplete, setPreloaderComplete] = useState(false);
-  const [polarity, setPolarity] = useState<"dark" | "paper">("paper");
   const contactOpenRef = useRef(contactOpen);
   const preloaderCompleteRef = useRef(preloaderComplete);
+
+  const openContact = useCallback(() => setContactOpen(true), []);
+  const handlePreloaderComplete = useCallback(() => setPreloaderComplete(true), []);
 
   useEffect(() => {
     contactOpenRef.current = contactOpen;
@@ -110,10 +137,19 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
     gsap.ticker.add(onTicker);
     gsap.ticker.lagSmoothing(0);
 
-    const onResize = () => ScrollTrigger.refresh();
+    let lastW = window.innerWidth;
+    let refreshTimer = 0;
+    const onResize = () => {
+      const nextW = window.innerWidth;
+      if (nextW === lastW) return;
+      lastW = nextW;
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    };
     window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
+      window.clearTimeout(refreshTimer);
       window.removeEventListener("resize", onResize);
       gsap.ticker.remove(onTicker);
       checkpointCtrl.destroy();
@@ -122,29 +158,27 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  return (
-    <ShellContext.Provider
-      value={{
-        openContact: () => setContactOpen(true),
-        scrollToTarget,
-        preloaderComplete,
-        lenisVelocityRef,
-        lenisScrollRef,
-      }}
-    >
-      <Act0Preloader onComplete={() => setPreloaderComplete(true)} />
+  const shellValue = useMemo(
+    () => ({
+      openContact,
+      scrollToTarget,
+      preloaderComplete,
+      lenisVelocityRef,
+      lenisScrollRef,
+    }),
+    [openContact, scrollToTarget, preloaderComplete]
+  );
 
-      <CornerHud
-        polarity={polarity}
-        onOpenContact={() => setContactOpen(true)}
+  return (
+    <ShellContext.Provider value={shellValue}>
+      <Act0Preloader onComplete={handlePreloaderComplete} />
+
+      <ShellChromeOverlay
+        openContact={openContact}
         scrollToTarget={scrollToTarget}
       />
 
-      <MagneticCursor polarity={polarity} />
-
       <NanoOrb />
-
-      <BackdropPolarityLayer onPolarityChange={setPolarity} />
 
       <main className="relative z-[10]">{children}</main>
 

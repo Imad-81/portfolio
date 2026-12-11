@@ -19,11 +19,18 @@ export function Act1Hero() {
   const { scrollToTarget, preloaderComplete, lenisVelocityRef } = useShell();
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const paperRef = useRef<HTMLDivElement | null>(null);
   const scrollProgressRef = useRef(0);
   const scrollVelocityRef = useRef(0);
+  const fluidReadyRef = useRef(false);
+  const roundedRef = useRef(false);
 
   const [fluidReady, setFluidReady] = useState(false);
   const [heroActive, setHeroActive] = useState(true);
+
+  useEffect(() => {
+    fluidReadyRef.current = fluidReady;
+  }, [fluidReady]);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -89,8 +96,25 @@ export function Act1Hero() {
         end: "bottom bottom",
         scrub: true,
         onUpdate: (self) => {
-          scrollProgressRef.current = self.progress;
+          const p = self.progress;
+          scrollProgressRef.current = p;
           scrollVelocityRef.current = lenisVelocityRef.current || self.getVelocity() * 0.04;
+
+          // Pure GPU compositor detach-and-shrink for mobile / low-tier where WebGL fluid canvas is skipped.
+          const paperEl = paperRef.current;
+          if (!fluidReadyRef.current && paperEl) {
+            const tInset = Math.max(0, Math.min(1, (p - 0.06) / 0.86));
+            const smoothInset = tInset * tInset * (3 - 2 * tInset) * 0.15;
+            const scale = 1 - smoothInset;
+            const shiftPct = -smoothInset * 7;
+            paperEl.style.transform = `translate3d(0, ${shiftPct.toFixed(3)}%, 0) scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
+
+            const shouldRound = p > 0.04;
+            if (shouldRound !== roundedRef.current) {
+              roundedRef.current = shouldRound;
+              paperEl.style.borderRadius = shouldRound ? "26px" : "0px";
+            }
+          }
         },
       });
 
@@ -146,10 +170,11 @@ export function Act1Hero() {
       className="relative h-[185svh] w-full bg-transparent"
     >
       <div className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pb-4 pt-20 sm:pb-6 sm:pt-24">
-        {/* Static white/paper subtle gradient fallback until WebGL renders 2 live frames */}
+        {/* Static white/paper gradient layer (also drives pure-GPU mobile exit transition) */}
         <div
+          ref={paperRef}
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500 ${
+          className={`pointer-events-none absolute inset-0 z-[1] will-change-transform transition-[opacity,border-radius] duration-300 ${
             fluidReady ? "opacity-0" : "opacity-100"
           }`}
           style={{
@@ -227,7 +252,7 @@ export function Act1Hero() {
                 type="button"
                 data-magnetic
                 onClick={scrollPastHero}
-                className="ss-btn group border border-[#0A0A0A]/20 bg-[#FFFFFF]/80 text-[#0A0A0A] backdrop-blur-md hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF]"
+                className="ss-btn group border border-[#0A0A0A]/20 bg-[#FFFFFF]/95 text-[#0A0A0A] hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF]"
               >
                 <span className="ss-btn__label">{HERO_DATA.secondaryCta}</span>
                 <ArrowDown className="h-4 w-4 text-[#0A0A0A] transition-[transform,color] duration-200 group-hover:translate-y-0.5 group-hover:text-[#FFFFFF] group-focus-visible:translate-y-0.5 group-focus-visible:text-[#FFFFFF]" />

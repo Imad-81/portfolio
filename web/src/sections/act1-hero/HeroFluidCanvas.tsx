@@ -289,7 +289,7 @@ export default function HeroFluidCanvas({
 }) {
   const perf = usePerfTier();
 
-  if (!perf.ready || perf.tier === "low") {
+  if (!perf.ready || perf.tier === "low" || perf.isMobile) {
     return null;
   }
 

@@ -43,7 +43,7 @@ export function CornerHud({
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-[60] flex items-center justify-between px-6 py-5 transition-colors duration-300 sm:px-10 lg:px-14">
+      <header className="fixed inset-x-0 top-0 z-[60] flex transform-gpu items-center justify-between px-6 py-5 sm:px-10 lg:px-14">
         {/* Left: Brand Mark + Wordmark */}
         <a
           href="#act1-hero"
@@ -121,10 +121,10 @@ export function CornerHud({
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className={`fixed inset-x-4 top-16 z-[58] rounded-[10px] border p-5 backdrop-blur-md md:hidden ${
+          className={`fixed inset-x-4 top-16 z-[58] rounded-[10px] border p-5 md:hidden ${
             isPaper
-              ? "border-[#0A0B0B]/12 bg-[#F3F4F3]/95 text-[#0A0B0B]"
-              : "border-[#F5F5F7]/12 bg-[#0B0D0C]/95 text-[#F5F5F7]"
+              ? "border-[#0A0B0B]/12 bg-[#F5F5F5] text-[#0A0B0B]"
+              : "border-[#F5F5F7]/12 bg-[#0B0D0C] text-[#F5F5F7]"
           }`}
         >
           <ul className="flex flex-col gap-3">
