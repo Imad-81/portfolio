@@ -125,7 +125,7 @@ export function Act3Projects() {
           className="col-span-4 flex flex-col justify-end gap-2 opacity-0 sm:col-span-6 lg:col-span-4 lg:items-end"
         >
           <span className="tnum text-[13px] font-medium text-[#737373]">
-            05 featured engineering systems
+            06 featured engineering systems
           </span>
         </div>
 

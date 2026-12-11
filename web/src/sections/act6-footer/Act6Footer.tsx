@@ -11,6 +11,7 @@ import {
   sCore,
 } from "@/src/components/brand/paths.generated";
 import { useShell } from "@/src/components/shell/ClientShell";
+import { GithubContributionGraph } from "@/src/components/shell/GithubContributionGraph";
 import { RegistrationRow } from "@/src/components/shell/RegistrationRow";
 import { PORTFOLIO_INFO } from "@/src/content/site-data";
 
@@ -90,9 +91,9 @@ export function Act6Footer() {
       aria-label="Contact and portfolio footer"
       className="relative flex min-h-[100dvh] flex-col justify-between bg-transparent pt-24 pb-6 sm:pt-28 sm:pb-8 lg:pt-24 lg:pb-8"
     >
-      {/* Top Monumental Call to Action */}
-      <div className="ss-grid relative z-[20] items-end gap-y-8">
-        <div className="col-span-4 sm:col-span-6 lg:col-span-8">
+      {/* Top Monumental Call to Action + GitHub Contribution Graph */}
+      <div className="ss-grid relative z-[20] items-start gap-y-8">
+        <div className="col-span-4 sm:col-span-6 lg:col-span-6">
           <p
             data-act6-stagger
             className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#525252] opacity-0"
@@ -148,13 +149,14 @@ export function Act6Footer() {
 
         <div
           data-act6-stagger
-          className="col-span-4 flex flex-col justify-end opacity-0 sm:col-span-6 lg:col-span-4 lg:items-end"
+          className="col-span-4 flex flex-col gap-4 opacity-0 sm:col-span-6 lg:col-span-6 lg:items-end"
         >
+          <GithubContributionGraph />
           <button
             type="button"
             data-magnetic
             onClick={() => scrollToTarget("#act1-hero")}
-            className="inline-flex items-center gap-2.5 rounded-[2px] border border-[#0A0A0A]/15 bg-[#FFFFFF]/80 px-4 py-2.5 text-[13px] font-medium text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF]"
+            className="inline-flex w-fit items-center gap-2.5 rounded-[2px] border border-[#0A0A0A]/15 bg-[#FFFFFF]/80 px-4 py-2.5 text-[13px] font-medium text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#FFFFFF]"
           >
             <span>Back to top</span>
             <ArrowUp className="h-3.5 w-3.5" />

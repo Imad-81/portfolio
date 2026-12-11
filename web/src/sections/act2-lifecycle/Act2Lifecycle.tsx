@@ -157,7 +157,7 @@ export function Act2Lifecycle() {
         </div>
 
         <div className="col-span-4 flex flex-col justify-end sm:col-span-6 lg:col-span-4">
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 lg:grid-cols-1 lg:gap-6">
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-1 lg:gap-6">
             {COMPANY_LIFECYCLE.metrics.map((m) => (
               <div key={m.label} data-act2-header-item className="opacity-0">
                 <div
