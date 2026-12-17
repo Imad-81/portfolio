@@ -14,6 +14,7 @@ export interface ProjectShowcaseItem {
   id: string;
   index: string;
   title: string;
+  tags: string;
   tagline: string;
   description: string;
   meta: string;
@@ -151,6 +152,7 @@ export const PROJECTS_SHOWCASE = {
       id: "geovoxel-3d",
       index: "01",
       title: "GEOVOXEL-3D",
+      tags: "GEOSPATIAL AI • WEBGL • DIGITAL TWIN",
       tagline: "Autonomous 3D cadastre & WebGL spatial digital twin pipeline",
       description:
         "Geospatial intelligence platform transforming 2D land records into 3D volumetric buildings with vertical Bhu-Aadhaar (3D ULPIN) parcel subdivision, a 5-tier height inference engine, and a 60+ FPS WebGL twin rendering 4,600+ structures.",
@@ -165,6 +167,7 @@ export const PROJECTS_SHOWCASE = {
       id: "edunex",
       index: "02",
       title: "EDUNEX",
+      tags: "EDTECH AI • NEXT.JS • CONVEX",
       tagline: "Deterministic India-specific AI career intelligence platform",
       description:
         "Career intelligence platform for Indian students from Class 9 through postgraduate level. Combines Groq-hosted LLaMA profile extraction and explanations with a transparent TypeScript SIS scoring engine, eligibility-aware scholarship matching, olympiad discovery, and what-if simulations.",
@@ -179,6 +182,7 @@ export const PROJECTS_SHOWCASE = {
       id: "woxsen-japan-centre",
       index: "03",
       title: "WOXSEN JAPAN CENTRE",
+      tags: "BILINGUAL CMS • SUB-5MS CACHE • NEXT.JS",
       tagline: "Bilingual web platform & sub-5ms in-memory CMS",
       description:
         "Official bilingual web platform and administrative CMS for the Woxsen Japan Centre. Features a dual-layer in-memory caching engine delivering sub-5ms public reads, 0ms admin navigation, Cloudflare R2 storage, and Better Auth sessions.",
@@ -193,6 +197,7 @@ export const PROJECTS_SHOWCASE = {
       id: "internedge",
       index: "04",
       title: "INTERNEDGE",
+      tags: "CAREER OS • AI INTERVIEWS • PRISMA",
       tagline: "AI-powered internship readiness & career operating system",
       description:
         "End-to-end career operating system built on a deterministic-first, AI-enriched architecture. Unifies ATS resume diagnostics, transparent TypeScript internship match scoring, Kanban application pipelines, adaptive learning roadmaps, 4-track AI mock interviews, and automated public portfolios.",
@@ -207,6 +212,7 @@ export const PROJECTS_SHOWCASE = {
       id: "chai",
       index: "05",
       title: "CHAI",
+      tags: "MULTI-LLM • SEMANTIC MEMORY • PYTHON",
       tagline: "Multi-LLM engineering cockpit with semantic & episodic memory",
       description:
         "Autonomous AI assistant and engineering cockpit featuring a tiered local multi-LLM pipeline (Ollama Qwen 3.5 2B/4B + headless agentic runner), SQLModel/SQLite WAL database, <150ms pronoun & context resolution, episodic session summarization, durable long-term fact retrieval, Faster-Whisper voice STT, and a Next.js PWA + Telegram bot.",
@@ -221,6 +227,7 @@ export const PROJECTS_SHOWCASE = {
       id: "trading-algorithm-ml",
       index: "06",
       title: "QUANTITATIVE TRADING ML",
+      tags: "QUANTITATIVE ML • PYTORCH • NSE",
       tagline: "Unsupervised regime conditioning & autonomous NSE execution",
       description:
         "Quantitative research laboratory and autonomous execution engine across 370,000+ Upstox 30m/60m candles for NSE equities and index futures. Combines Bidirectional LSTM probability filtering, XGBoost regressors, GMM/HMM latent state filtering, deep autoencoder novelty detection, and SHAP attribution.",

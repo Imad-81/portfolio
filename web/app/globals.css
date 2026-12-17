@@ -198,6 +198,34 @@
   transform: translate3d(0, -100%, 0);
 }
 
+/* Lusion Project Card Hover Arrow & Staggered Character Wave */
+.lusion-card__arrow {
+  opacity: 0;
+  transform: translate3d(-0.65em, 0, 0);
+  transition:
+    transform 420ms var(--ease-out-expo),
+    opacity 260ms ease;
+}
+
+.lusion-card__char {
+  display: inline-block;
+  transform: translate3d(0, 0, 0);
+  transition: transform 420ms var(--ease-out-expo);
+  transition-delay: calc(var(--char-rev, 0) * 14ms);
+}
+
+.lusion-card:hover .lusion-card__arrow,
+.lusion-card:focus-visible .lusion-card__arrow {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.lusion-card:hover .lusion-card__char,
+.lusion-card:focus-visible .lusion-card__char {
+  transform: translate3d(1.05em, 0, 0);
+  transition-delay: calc(var(--char-i, 0) * 14ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
