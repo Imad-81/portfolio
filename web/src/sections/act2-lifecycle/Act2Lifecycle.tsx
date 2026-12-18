@@ -226,32 +226,45 @@ export function Act2Lifecycle() {
                   isLeft ? "lg:order-2 lg:pl-12" : "lg:order-1 lg:pr-12"
                 }`}
               >
-                <div
-                  data-stage-copy
-                  className="flex items-center gap-3 text-[13px] font-medium uppercase tracking-[0.06em] opacity-0"
-                >
-                  <span className="tnum text-[#FFFFFF]">{stage.step}</span>
-                  <span className="text-[#737373]">{stage.eyebrow}</span>
-                </div>
-
-                <h3
-                  className="mt-3 font-semibold tracking-[-0.035em] text-[#FFFFFF]"
-                  style={{
-                    fontSize: "var(--t-h2)",
-                    lineHeight: 0.98,
-                    marginLeft: "-0.02em",
-                  }}
-                >
-                  <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
-                    <span data-stage-title className="block will-change-transform">
-                      {stage.title}
-                    </span>
+                <div className="relative pt-4 sm:pt-6">
+                  <span
+                    aria-hidden="true"
+                    data-stage-copy
+                    className="tnum pointer-events-none absolute -left-2 -top-4 select-none font-semibold tracking-[-0.06em] text-[#FFFFFF]/[0.09] opacity-0 sm:-left-3 sm:-top-6"
+                    style={{
+                      fontSize: "clamp(5.75rem, 4.2rem + 5.2vw, 9.25rem)",
+                      lineHeight: 0.82,
+                    }}
+                  >
+                    {stage.step}
                   </span>
-                </h3>
+
+                  <p
+                    data-stage-copy
+                    className="relative z-10 text-[12px] font-medium uppercase tracking-[0.08em] text-[#D4D4D4] opacity-0 sm:text-[13px]"
+                  >
+                    {stage.eyebrow}
+                  </p>
+
+                  <h3
+                    className="relative z-10 mt-3 font-semibold tracking-[-0.035em] text-[#FFFFFF]"
+                    style={{
+                      fontSize: "var(--t-h2)",
+                      lineHeight: 0.98,
+                      marginLeft: "-0.02em",
+                    }}
+                  >
+                    <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
+                      <span data-stage-title className="block will-change-transform">
+                        {stage.title}
+                      </span>
+                    </span>
+                  </h3>
+                </div>
 
                 <p
                   data-stage-copy
-                  className="mt-4 max-w-[42ch] text-[16px] leading-[1.55] text-[#A3A3A3] opacity-0 sm:text-[17px]"
+                  className="mt-5 max-w-[44ch] text-[16px] leading-[1.55] text-[#A3A3A3] opacity-0 sm:text-[17px]"
                 >
                   {stage.summary}
                 </p>
@@ -263,7 +276,7 @@ export function Act2Lifecycle() {
                   {stage.deliverables.map((item) => (
                     <span
                       key={item}
-                      className="rounded-[2px] border border-[#FFFFFF]/12 bg-[#161616] px-3 py-1.5 text-[13px] font-medium text-[#FFFFFF]/85"
+                      className="rounded-[4px] border border-[#FFFFFF]/10 bg-[#141414] px-3.5 py-1.5 text-[13px] font-medium text-[#E5E5E5]"
                     >
                       {item}
                     </span>
